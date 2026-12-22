@@ -116,7 +116,9 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
 <script>
 const SUPABASE_URL='https://lprnwxkhdeuopwyqxsoc.supabase.co';
 const SUPABASE_KEY='sb_publishable_IQ1xByb8NnEiD9XRW5wzvg_hKkUnjTY';
-const authUrlParams=new URLSearchParams(window.location.search),authHashParams=new URLSearchParams(window.location.hash.slice(1));\nconst authCallbackPending=authUrlParams.has('code')||authUrlParams.has('token')||authUrlParams.has('token_hash')||authUrlParams.has('type')||authHashParams.has('access_token')||authHashParams.has('error_description');\nconst db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const authUrlParams=new URLSearchParams(window.location.search),authHashParams=new URLSearchParams(window.location.hash.slice(1));
+const authCallbackPending=authUrlParams.has('code')||authUrlParams.has('token')||authUrlParams.has('token_hash')||authUrlParams.has('type')||authHashParams.has('access_token')||authHashParams.has('error_description');
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const assets=[
  {s:'AAPL',n:'Apple',t:'stock',tv:'NASDAQ:AAPL'},{s:'NVDA',n:'NVIDIA',t:'stock',tv:'NASDAQ:NVDA'},{s:'TSLA',n:'Tesla',t:'stock',tv:'NASDAQ:TSLA'},{s:'MSFT',n:'Microsoft',t:'stock',tv:'NASDAQ:MSFT'},{s:'AMZN',n:'Amazon',t:'stock',tv:'NASDAQ:AMZN'},{s:'GOOGL',n:'Alphabet',t:'stock',tv:'NASDAQ:GOOGL'},{s:'META',n:'Meta',t:'stock',tv:'NASDAQ:META'},{s:'NFLX',n:'Netflix',t:'stock',tv:'NASDAQ:NFLX'},{s:'ORCL',n:'Oracle',t:'stock',tv:'NYSE:ORCL'},{s:'AMD',n:'AMD',t:'stock',tv:'NASDAQ:AMD'},{s:'BTC',n:'Bitcoin',t:'crypto',tv:'BINANCE:BTCUSDT'},{s:'ETH',n:'Ethereum',t:'crypto',tv:'BINANCE:ETHUSDT'},{s:'BNB',n:'BNB',t:'crypto',tv:'BINANCE:BNBUSDT'},{s:'SOL',n:'Solana',t:'crypto',tv:'BINANCE:SOLUSDT'},{s:'XRP',n:'XRP',t:'crypto',tv:'BINANCE:XRPUSDT'},{s:'ADA',n:'Cardano',t:'crypto',tv:'BINANCE:ADAUSDT'},{s:'DOGE',n:'Dogecoin',t:'crypto',tv:'BINANCE:DOGEUSDT'},{s:'AVAX',n:'Avalanche',t:'crypto',tv:'BINANCE:AVAXUSDT'},{s:'LINK',n:'Chainlink',t:'crypto',tv:'BINANCE:LINKUSDT'},{s:'DOT',n:'Polkadot',t:'crypto',tv:'BINANCE:DOTUSDT'},{s:'LTC',n:'Litecoin',t:'crypto',tv:'BINANCE:LTCUSDT'},{s:'TRX',n:'TRON',t:'crypto',tv:'BINANCE:TRXUSDT'},{s:'BCH',n:'Bitcoin Cash',t:'crypto',tv:'BINANCE:BCHUSDT'},{s:'SUI',n:'Sui',t:'crypto',tv:'BINANCE:SUIUSDT'},{s:'ETC',n:'Ethereum Classic',t:'crypto',tv:'BINANCE:ETCUSDT'}
 ];
@@ -386,7 +388,11 @@ async function authAction(mode){
  if(mode==='signup'&&!result.data.session){toast('Cuenta creada. Revisa tu correo para confirmar el registro.');return}
  currentUser=result.data.user||result.data.session?.user||null;hideModal();if(currentUser){await loadData();await loadRooms()}toast(mode==='signup'?'Cuenta creada':'Sesión iniciada');
 }
-async function googleSignIn(){\n const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});\n if(error){const m=String(error.message||'');if(/provider.*(not enabled|disabled)|unsupported provider/i.test(m))toast('Google todavía no está activado en Supabase. Falta configurar las credenciales OAuth de Google.');else toast('No se pudo conectar con Google: '+m)}\n}\nasync function loadRooms(){
+async function googleSignIn(){
+ const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});
+ if(error){const m=String(error.message||'');if(/provider.*(not enabled|disabled)|unsupported provider/i.test(m))toast('Google todavía no está activado en Supabase. Falta configurar las credenciales OAuth de Google.');else toast('No se pudo conectar con Google: '+m)}
+}
+async function loadRooms(){
  if(!currentUser){document.getElementById('roomStatus').textContent='Inicia sesión para ver tus salas.';return}
  const {data,error}=await db.from('room_members').select('room_id,rooms(name,code)').eq('user_id',currentUser.id);
  if(error){document.getElementById('roomStatus').textContent='No se pudieron cargar las salas.';return}
@@ -444,7 +450,8 @@ document.getElementById('marketFilter').onchange=buildAssets;
 document.getElementById('tradeAsset').onchange=e=>{chart(e.target.value);buildAssets();updateMarketUI()};
 document.getElementById('loginBtn').onclick=()=>currentUser?db.auth.signOut().then(()=>toast('Sesión cerrada')):showModal();
 document.getElementById('closeModal').onclick=hideModal;
-document.getElementById('signInBtn').onclick=()=>authAction('signin');\ndocument.getElementById('googleSignInBtn').onclick=googleSignIn;
+document.getElementById('signInBtn').onclick=()=>authAction('signin');
+document.getElementById('googleSignInBtn').onclick=googleSignIn;
 document.getElementById('signUpBtn').onclick=()=>authAction('signup');
 document.getElementById('createRoomBtn').onclick=createRoom;
 document.getElementById('joinRoomBtn').onclick=joinRoom;
