@@ -79,17 +79,17 @@ const blank=()=>({cash:1000,positions:{},history:[],user:'',selected:'AAPL'});
 let state=blank(),currentUser=null,lastRoomCode='',marketQuotes={},marketUpdatedAt=null,marketTimer=null;
 const MARKET_FN=SUPABASE_URL+'/functions/v1/market-data';
 function asset(s){return assets.find(a=>a.s===s)||{s,n:s,t:'stock',tv:'NASDAQ:AAPL'}}
-function totalCost(){return Object.values(state.positions).reduce((a,p)=>a+Number(p.qty)*Number(p.avg),0)}
+function totalMarketValue(){return Object.entries(state.positions).reduce((sum,[s,p])=>sum+Number(p.qty)*(Number(marketQuotes[s]?.price_eur)||Number(p.avg)),0)}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',2800)}
 function showModal(){document.getElementById('modal').style.display='grid'}
 function hideModal(){document.getElementById('modal').style.display='none'}
 function render(){
- const invested=totalCost(),equity=Number(state.cash)+invested;
+ const invested=totalMarketValue(),equity=Number(state.cash)+invested;
  document.getElementById('cash').textContent=fmt(state.cash);
  document.getElementById('invested').textContent=fmt(invested);
- document.querySelector('#invested').parentElement.querySelector('.label').textContent='VALOR INVERTIDO (COSTE)';
+ document.querySelector('#invested').parentElement.querySelector('.label').textContent='VALOR ACTUAL DE ACTIVOS';
  document.getElementById('equity').textContent=fmt(equity);
- document.querySelector('#equity').parentElement.querySelector('.label').textContent='PATRIMONIO (COSTE)';
+ document.querySelector('#equity').parentElement.querySelector('.label').textContent='PATRIMONIO TOTAL';
  document.getElementById('rankValue').textContent=fmt(equity);
  const r=(equity-1000)/1000*100,re=document.getElementById('return');
  re.textContent=(r>=0?'+':'')+r.toFixed(2).replace('.',',')+' %';
@@ -99,7 +99,7 @@ function render(){
  document.getElementById('loginBtn').textContent=state.user||'Iniciar sesión';
  const rows=Object.entries(state.positions).filter(([s,p])=>Number(p.qty)>1e-10);
  document.getElementById('positionCount').textContent=rows.length+' activos';
- document.getElementById('positions').innerHTML=rows.length?rows.map(([s,p])=>`<tr><td class="asset">${esc(asset(s).n)}<small>${esc(s)}</small></td><td>${num(p.qty)}</td><td>${fmt(p.avg)}</td><td>${fmt(p.qty*p.avg)}</td></tr>`).join(''):'<tr><td class="empty" colspan="4">Todavía no tienes inversiones.</td></tr>';
+ document.getElementById('positions').innerHTML=rows.length?rows.map(([s,p])=>`<tr><td class="asset">${esc(asset(s).n)}<small>${esc(s)}</small></td><td>${num(p.qty)}</td><td>${fmt(p.avg)}</td><td>${fmt(p.qty*(Number(marketQuotes[s]?.price_eur)||Number(p.avg)))}</td></tr>`).join(''):'<tr><td class="empty" colspan="4">Todavía no tienes inversiones.</td></tr>';
  document.getElementById('history').innerHTML=state.history.length?state.history.slice(0,7).map(h=>`<tr><td class="${h.side==='buy'?'positive':'negative'}">${h.side==='buy'?'COMPRA':'VENTA'}</td><td>${esc(h.symbol)}</td><td>${fmt(h.total)}</td></tr>`).join(''):'<tr><td class="empty" colspan="3">No hay operaciones todavía.</td></tr>';
 }
 async function loadData(){
@@ -119,7 +119,7 @@ async function loadData(){
 function renderLeaderboard(rows){
  const body=document.querySelector('#rankValue')?.closest('tbody');
  if(!body)return;
- body.innerHTML=rows.length?rows.slice(0,10).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.username)}${r.username===state.user?' (tú)':''}</td><td>${fmt(r.net_worth_at_cost)}</td></tr>`).join(''):'<tr><td class="empty" colspan="3">Todavía no hay jugadores.</td></tr>';
+ body.innerHTML=rows.length?rows.slice(0,10).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.username)}${r.username===state.user?' (tú)':''}</td><td>${fmt(r.net_worth)}</td></tr>`).join(''):'<tr><td class="empty" colspan="3">Todavía no hay jugadores.</td></tr>';
 }
 function chart(s){
  const a=asset(s);state.selected=s;
@@ -135,14 +135,14 @@ function buildAssets(){
  document.getElementById('tradeAsset').value=state.selected;
 }
 function updateMarketUI(){const s=document.getElementById('tradeAsset').value,a=asset(s),q=marketQuotes[s],pe=document.getElementById('marketPrice'),ue=document.getElementById('marketUpdated');if(q&&Number(q.price_eur)>0){pe.textContent=fmt(q.price_eur);ue.textContent=a.t==='stock'?'PRECIO SIMULADO · no representa el mercado real':'Binance Spot · '+(marketUpdatedAt?new Date(marketUpdatedAt).toLocaleTimeString('es-ES'):'actualizado')+' · cada 5 min'}else{pe.textContent='Cotización no disponible';ue.textContent='No se permite operar sin cotización válida.'}estimate()}
-async function refreshMarket(){try{const r=await fetch(MARKET_FN,{cache:'no-store'});if(!r.ok)throw new Error('Proveedor no disponible');const d=await r.json();marketQuotes={...(d.quotes||{}),...(d.stock_quotes||{})};marketUpdatedAt=d.updated_at||new Date().toISOString();updateMarketUI()}catch(e){document.getElementById('marketPrice').textContent='Cotización no disponible';document.getElementById('marketUpdated').textContent='No se ha podido actualizar. Inténtalo más tarde.'}}
+async function refreshMarket(){try{const r=await fetch(MARKET_FN,{cache:'no-store'});if(!r.ok)throw new Error('Proveedor no disponible');const d=await r.json();marketQuotes={...(d.quotes||{}),...(d.stock_quotes||{})};marketUpdatedAt=d.updated_at||new Date().toISOString();updateMarketUI();render()}catch(e){document.getElementById('marketPrice').textContent='Cotización no disponible';document.getElementById('marketUpdated').textContent='No se ha podido actualizar. Inténtalo más tarde.'}}
 function estimate(){const s=document.getElementById('tradeAsset').value,q=Number(document.getElementById('quantity').value)||0,p=Number(marketQuotes[s]?.price_eur)||0;document.getElementById('estimate').textContent=p>0?fmt(p*q):'—'}
 async function trade(side){
  if(!currentUser)return showModal();
  const symbol=document.getElementById('tradeAsset').value,a=asset(symbol),quantity=Number(document.getElementById('quantity').value);
  if(!Number.isFinite(quantity)||quantity<=0)return toast('Introduce una cantidad válida.');
- const {data:sd}=await db.auth.getSession(),token=sd.session?.access_token;if(!token)return toast('Tu sesión ha caducado. Inicia sesión de nuevo.');
- try{const response=await fetch(MARKET_FN,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'apikey':SUPABASE_KEY},body:JSON.stringify({symbol,side,quantity})});const result=await response.json();if(!response.ok||!result.success)return toast('Operación no realizada: '+(result.error||'Error del proveedor'));await loadData();await refreshMarket();toast((side==='buy'?'Compra':'Venta')+' virtual realizada a '+fmt(result.quote.price_eur)+(result.quote.simulated?' · precio simulado':''))}catch(e){toast('No se pudo conectar con el proveedor de cotizaciones.')}
+ try{let {data:sd}=await db.auth.getSession();let session=sd.session;if(!session||!session.access_token||session.expires_at*1000<Date.now()+30000){const refreshed=await db.auth.refreshSession();session=refreshed.data.session;if(refreshed.error)throw refreshed.error}if(!session?.access_token)return toast('No se ha podido recuperar tu sesión. Vuelve a iniciar sesión.');const {data:verified,error:verifyError}=await db.auth.getUser(session.access_token);if(verifyError||!verified.user)return toast('Tu sesión no es válida. Inicia sesión de nuevo.');currentUser=verified.user;
+ const response=await fetch(MARKET_FN,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_KEY},body:JSON.stringify({symbol,side,quantity})});const result=await response.json();if(!response.ok||!result.success)return toast('Operación no realizada: '+(result.error||'Error del proveedor'));await refreshMarket();await loadData();toast((side==='buy'?'Compra':'Venta')+' virtual realizada a '+fmt(result.quote.price_eur)+(result.quote.simulated?' · precio simulado':''))}catch(e){toast('No se pudo completar la operación: '+(e.message||'error de sesión o conexión'))}
 }
 async function authAction(mode){
  const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value,username=document.getElementById('username').value.trim();
@@ -155,7 +155,7 @@ async function authAction(mode){
  }else result=await db.auth.signInWithPassword({email,password});
  if(result.error)return toast(result.error.message);
  if(mode==='signup'&&!result.data.session){toast('Cuenta creada. Revisa tu correo para confirmar el registro.');return}
- hideModal();toast(mode==='signup'?'Cuenta creada':'Sesión iniciada');
+ currentUser=result.data.user||result.data.session?.user||null;hideModal();if(currentUser){await loadData();await loadRooms()}toast(mode==='signup'?'Cuenta creada':'Sesión iniciada');
 }
 async function loadRooms(){
  if(!currentUser){document.getElementById('roomStatus').textContent='Inicia sesión para ver tus salas.';return}
@@ -193,7 +193,7 @@ document.getElementById('joinRoomBtn').onclick=joinRoom;
 document.getElementById('copyRoom').onclick=()=>{if(!lastRoomCode)return toast('Crea o selecciona una sala primero.');navigator.clipboard?.writeText(lastRoomCode).then(()=>toast('Código copiado')).catch(()=>toast('Código: '+lastRoomCode))};
 document.getElementById('resetBtn').textContent='Cerrar sesión';
 document.getElementById('resetBtn').onclick=()=>currentUser?db.auth.signOut():showModal();
-db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;loadData();loadRooms()});
-(async()=>{const {data}=await db.auth.getSession();currentUser=data.session?.user||null;buildAssets();chart('AAPL');await refreshMarket();marketTimer=setInterval(refreshMarket,300000);await loadData();await loadRooms()})();
+db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;if(session)hideModal();queueMicrotask(()=>{loadData();loadRooms()})});
+(async()=>{const {data}=await db.auth.getSession();currentUser=data.session?.user||null;buildAssets();chart('AAPL');await refreshMarket();marketTimer=setInterval(async()=>{await refreshMarket();if(currentUser)await loadData()},300000);await loadData();await loadRooms()})();
 </script>
 </body></html>
