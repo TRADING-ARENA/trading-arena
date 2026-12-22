@@ -44,12 +44,12 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
    <div class="eyebrow">OPERAR</div><h2 style="margin:6px 0;font-size:19px">Nueva operación</h2>
    <div class="field"><label>ACTIVO</label><select id="tradeAsset"></select></div>
    <div class="tradegrid"><div class="field"><label>TIPO DE ORDEN</label><select id="orderType"><option>Mercado (simulada)</option></select></div><div class="field"><label>DIVISA</label><input value="EUR (€)" disabled></div></div>
-   <div class="field"><label>PRECIO POR UNIDAD (€)</label><input id="price" type="number" min="0.000001" step="any" placeholder="Introduce el precio visto en el gráfico"></div>
+   <div class="field"><label>PRECIO AUTOMÁTICO (€)</label><div id="marketPrice" style="font-size:20px;font-weight:800">Cargando cotización…</div><small id="marketUpdated" class="hint">Binance Spot · actualización cada 5 minutos</small></div>
    <div class="field"><label>CANTIDAD</label><input id="quantity" type="number" min="0.000001" step="any" placeholder="Ej. 0,25"></div>
    <div class="field"><label>IMPORTE ESTIMADO</label><div id="estimate" style="font-size:20px;font-weight:800">0,00 €</div></div>
    <div class="tradeactions"><button class="primary" id="buyBtn">Comprar</button><button class="danger" id="sellBtn">Vender</button></div>
-   <p class="hint">Para evitar precios inventados, introduce el precio que aparece en el gráfico. Las operaciones solo modifican tu cartera virtual.</p>
-   <div class="notice">⚠️ Simulador educativo. No ejecuta órdenes reales. Los precios de compra/venta se introducen manualmente y no incluyen comisiones ni deslizamiento.</div>
+   <p class="hint">En criptomonedas, el precio se obtiene automáticamente de Binance Spot. El servidor vuelve a consultarlo al ejecutar cada orden; no puedes enviar un precio manual. Las acciones aún no permiten operar.</p>
+   <div class="notice">⚠️ Simulador educativo. No ejecuta órdenes reales. Las cotizaciones cripto se consultan automáticamente cada 5 minutos. Simulación sin comisiones ni deslizamiento.</div>
   </aside>
  </div>
  <div class="bottomgrid section">
@@ -60,7 +60,7 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
   <section class="panel"><div class="sectionhead"><h2>🏆 Clasificación</h2><span class="muted" style="font-size:11px">Clasificación global</span></div><table class="table"><thead><tr><th>#</th><th>JUGADOR</th><th>PATRIMONIO</th></tr></thead><tbody><tr><td>1</td><td>Tu cuenta</td><td id="rankValue">1.000,00 €</td></tr><tr><td>—</td><td class="muted">Invita amigos para competir</td><td>—</td></tr></tbody></table></section>
   <section class="panel"><div class="sectionhead"><h2>👥 Jugar con amigos</h2></div><p class="muted" style="font-size:12px;line-height:1.6">Compite con otros jugadores. Tus salas solo son visibles para sus participantes.</p><div class="field"><label>CÓDIGO DE SALA</label><input id="roomName" placeholder="Nombre de la sala" maxlength="40"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button id="createRoomBtn">Crear sala</button><button id="copyRoom">Copiar último código</button></div><div class="field"><label>UNIRSE CON CÓDIGO</label><input id="joinCode" maxlength="8" placeholder="8 caracteres"></div><button id="joinRoomBtn" style="width:100%">Unirse a sala</button><div id="roomStatus" class="hint" style="margin-top:10px">Inicia sesión para ver tus salas.</div></section>
  </div>
- <div class="notice">Las cuentas, el efectivo virtual, las posiciones y el historial se guardan en Supabase. Los gráficos proceden de TradingView. El precio de cada operación se introduce manualmente. El gráfico es de TradingView; el precio introducido no se verifica contra una cotización independiente.</div>
+ <div class="notice">Las cuentas, el efectivo virtual, las posiciones y el historial se guardan en Supabase. Los gráficos proceden de TradingView. Las operaciones cripto usan una cotización nueva obtenida en el servidor al confirmar la orden. Las acciones se habilitarán al conectar un proveedor autorizado.</div>
 </main>
 <div class="modalback" id="modal"><div class="modal"><div class="eyebrow">CUENTA DE JUGADOR</div><h2>Bienvenido a Trading Arena</h2><p>Regístrate o inicia sesión para guardar tu cartera y competir desde cualquier dispositivo.</p><div class="field"><label>NOMBRE DE JUGADOR (SOLO AL REGISTRARTE)</label><input id="username" maxlength="24" placeholder="Tu nombre de jugador"></div><div class="field"><label>CORREO ELECTRÓNICO</label><input id="email" type="email" autocomplete="email" placeholder="tu@email.com"></div><div class="field"><label>CONTRASEÑA</label><input id="password" type="password" autocomplete="current-password" placeholder="Mínimo 8 caracteres"></div><button class="primary" style="width:100%" id="signInBtn">Iniciar sesión</button><button style="width:100%;margin-top:8px" id="signUpBtn">Crear cuenta</button><button style="width:100%;margin-top:8px" id="closeModal">Cancelar</button></div></div>
 <div class="toast" id="toast"></div>
@@ -70,13 +70,14 @@ const SUPABASE_URL='https://lprnwxkhdeuopwyqxsoc.supabase.co';
 const SUPABASE_KEY='sb_publishable_IQ1xByb8NnEiD9XRW5wzvg_hKkUnjTY';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const assets=[
- {s:'AAPL',n:'Apple',t:'stock',tv:'NASDAQ:AAPL'},{s:'NVDA',n:'NVIDIA',t:'stock',tv:'NASDAQ:NVDA'},{s:'TSLA',n:'Tesla',t:'stock',tv:'NASDAQ:TSLA'},{s:'MSFT',n:'Microsoft',t:'stock',tv:'NASDAQ:MSFT'},{s:'AMZN',n:'Amazon',t:'stock',tv:'NASDAQ:AMZN'},{s:'GOOGL',n:'Alphabet',t:'stock',tv:'NASDAQ:GOOGL'},{s:'BTC',n:'Bitcoin',t:'crypto',tv:'BINANCE:BTCUSDT'},{s:'ETH',n:'Ethereum',t:'crypto',tv:'BINANCE:ETHUSDT'},{s:'SOL',n:'Solana',t:'crypto',tv:'BINANCE:SOLUSDT'},{s:'XRP',n:'XRP',t:'crypto',tv:'BINANCE:XRPUSDT'}
+ {s:'AAPL',n:'Apple',t:'stock',tv:'NASDAQ:AAPL'},{s:'NVDA',n:'NVIDIA',t:'stock',tv:'NASDAQ:NVDA'},{s:'TSLA',n:'Tesla',t:'stock',tv:'NASDAQ:TSLA'},{s:'MSFT',n:'Microsoft',t:'stock',tv:'NASDAQ:MSFT'},{s:'AMZN',n:'Amazon',t:'stock',tv:'NASDAQ:AMZN'},{s:'GOOGL',n:'Alphabet',t:'stock',tv:'NASDAQ:GOOGL'},{s:'META',n:'Meta',t:'stock',tv:'NASDAQ:META'},{s:'NFLX',n:'Netflix',t:'stock',tv:'NASDAQ:NFLX'},{s:'ORCL',n:'Oracle',t:'stock',tv:'NYSE:ORCL'},{s:'AMD',n:'AMD',t:'stock',tv:'NASDAQ:AMD'},{s:'BTC',n:'Bitcoin',t:'crypto',tv:'BINANCE:BTCUSDT'},{s:'ETH',n:'Ethereum',t:'crypto',tv:'BINANCE:ETHUSDT'},{s:'BNB',n:'BNB',t:'crypto',tv:'BINANCE:BNBUSDT'},{s:'SOL',n:'Solana',t:'crypto',tv:'BINANCE:SOLUSDT'},{s:'XRP',n:'XRP',t:'crypto',tv:'BINANCE:XRPUSDT'},{s:'ADA',n:'Cardano',t:'crypto',tv:'BINANCE:ADAUSDT'},{s:'DOGE',n:'Dogecoin',t:'crypto',tv:'BINANCE:DOGEUSDT'},{s:'AVAX',n:'Avalanche',t:'crypto',tv:'BINANCE:AVAXUSDT'},{s:'LINK',n:'Chainlink',t:'crypto',tv:'BINANCE:LINKUSDT'},{s:'DOT',n:'Polkadot',t:'crypto',tv:'BINANCE:DOTUSDT'},{s:'LTC',n:'Litecoin',t:'crypto',tv:'BINANCE:LTCUSDT'},{s:'TRX',n:'TRON',t:'crypto',tv:'BINANCE:TRXUSDT'},{s:'BCH',n:'Bitcoin Cash',t:'crypto',tv:'BINANCE:BCHUSDT'},{s:'SUI',n:'Sui',t:'crypto',tv:'BINANCE:SUIUSDT'},{s:'ETC',n:'Ethereum Classic',t:'crypto',tv:'BINANCE:ETCUSDT'}
 ];
 const fmt=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(Number(n)||0);
 const num=n=>new Intl.NumberFormat('es-ES',{maximumFractionDigits:8}).format(Number(n)||0);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const blank=()=>({cash:1000,positions:{},history:[],user:'',selected:'AAPL'});
-let state=blank(),currentUser=null,lastRoomCode='';
+let state=blank(),currentUser=null,lastRoomCode='',marketQuotes={},marketUpdatedAt=null,marketTimer=null;
+const MARKET_FN=SUPABASE_URL+'/functions/v1/market-data';
 function asset(s){return assets.find(a=>a.s===s)||{s,n:s,t:'stock',tv:'NASDAQ:AAPL'}}
 function totalCost(){return Object.values(state.positions).reduce((a,p)=>a+Number(p.qty)*Number(p.avg),0)}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',2800)}
@@ -124,7 +125,7 @@ function chart(s){
  const a=asset(s);state.selected=s;
  document.getElementById('selectedName').textContent=a.n+' · '+a.s;
  document.getElementById('tradeAsset').value=s;
- document.getElementById('chart').innerHTML=`<iframe title="Gráfico ${esc(a.n)}" src="https://s.tradingview.com/widgetembed/?frameElementId=tradingview_${encodeURIComponent(s)}&symbol=${encodeURIComponent(a.tv)}&interval=D&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=0B1220&studies=[]&theme=dark&style=1&timezone=Europe%2FMadrid&withdateranges=1&hideideas=1&locale=es" allowtransparency="true" scrolling="no"></iframe>`;
+ document.getElementById('chart').innerHTML=`<iframe title="Gráfico ${esc(a.n)}" src="https://s.tradingview.com/widgetembed/?frameElementId=tradingview_${encodeURIComponent(s)}&symbol=${encodeURIComponent(a.tv)}&interval=5&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=0B1220&studies=[]&theme=dark&style=1&timezone=Europe%2FMadrid&withdateranges=1&hideideas=1&locale=es" allowtransparency="true" scrolling="no"></iframe>`;
 }
 function buildAssets(){
  const filter=document.getElementById('marketFilter').value,list=assets.filter(a=>filter==='all'||a.t===filter);
@@ -133,14 +134,16 @@ function buildAssets(){
  document.getElementById('tradeAsset').innerHTML=assets.map(a=>`<option value="${a.s}">${a.n} (${a.s})</option>`).join('');
  document.getElementById('tradeAsset').value=state.selected;
 }
-function estimate(){const p=Number(document.getElementById('price').value)||0,q=Number(document.getElementById('quantity').value)||0;document.getElementById('estimate').textContent=fmt(p*q)}
+function updateMarketUI(){const s=document.getElementById('tradeAsset').value,a=asset(s),q=marketQuotes[s],pe=document.getElementById('marketPrice'),ue=document.getElementById('marketUpdated');if(a.t!=='crypto'){pe.textContent='Pendiente de proveedor autorizado';ue.textContent='Las acciones todavía no están habilitadas para operar.'}else if(q&&Number(q.price_eur)>0){pe.textContent=fmt(q.price_eur);ue.textContent='Binance Spot · '+(marketUpdatedAt?new Date(marketUpdatedAt).toLocaleTimeString('es-ES'):'actualizado')+' · cada 5 min'}else{pe.textContent='Cotización no disponible';ue.textContent='No se permite operar sin cotización válida.'}estimate()}
+async function refreshMarket(){try{const r=await fetch(MARKET_FN,{cache:'no-store'});if(!r.ok)throw new Error('Proveedor no disponible');const d=await r.json();marketQuotes=d.quotes||{};marketUpdatedAt=d.updated_at||new Date().toISOString();updateMarketUI()}catch(e){document.getElementById('marketPrice').textContent='Cotización no disponible';document.getElementById('marketUpdated').textContent='No se ha podido actualizar. Inténtalo más tarde.'}}
+function estimate(){const s=document.getElementById('tradeAsset').value,a=asset(s),q=Number(document.getElementById('quantity').value)||0,p=Number(marketQuotes[s]?.price_eur)||0;document.getElementById('estimate').textContent=a.t==='crypto'&&p>0?fmt(p*q):'—'}
 async function trade(side){
  if(!currentUser)return showModal();
- const symbol=document.getElementById('tradeAsset').value,price=Number(document.getElementById('price').value),quantity=Number(document.getElementById('quantity').value),a=asset(symbol);
- if(!Number.isFinite(price)||!Number.isFinite(quantity)||price<=0||quantity<=0)return toast('Introduce un precio y una cantidad válidos.');
- const {error}=await db.rpc('execute_virtual_trade',{p_symbol:symbol,p_asset_type:a.t,p_side:side,p_quantity:quantity,p_price:price});
- if(error)return toast('Operación no realizada: '+error.message);
- await loadData();toast(side==='buy'?'Compra virtual realizada':'Venta virtual realizada');
+ const symbol=document.getElementById('tradeAsset').value,a=asset(symbol),quantity=Number(document.getElementById('quantity').value);
+ if(a.t!=='crypto')return toast('Las acciones se habilitarán cuando se conecte un proveedor autorizado.');
+ if(!Number.isFinite(quantity)||quantity<=0)return toast('Introduce una cantidad válida.');
+ const {data:sd}=await db.auth.getSession(),token=sd.session?.access_token;if(!token)return toast('Tu sesión ha caducado. Inicia sesión de nuevo.');
+ try{const response=await fetch(MARKET_FN,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'apikey':SUPABASE_KEY},body:JSON.stringify({symbol,side,quantity})});const result=await response.json();if(!response.ok||!result.success)return toast('Operación no realizada: '+(result.error||'Error del proveedor'));await loadData();await refreshMarket();toast((side==='buy'?'Compra':'Venta')+' virtual realizada a '+fmt(result.quote.price_eur))}catch(e){toast('No se pudo conectar con el proveedor de cotizaciones.')}
 }
 async function authAction(mode){
  const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value,username=document.getElementById('username').value.trim();
@@ -176,12 +179,12 @@ async function joinRoom(){
  if(error)return toast(error.message);
  await loadRooms();toast('Te has unido a la sala.');
 }
-document.getElementById('price').addEventListener('input',estimate);
+document.getElementById('quantity').addEventListener('input',estimate);
 document.getElementById('quantity').addEventListener('input',estimate);
 document.getElementById('buyBtn').onclick=()=>trade('buy');
 document.getElementById('sellBtn').onclick=()=>trade('sell');
 document.getElementById('marketFilter').onchange=buildAssets;
-document.getElementById('tradeAsset').onchange=e=>{chart(e.target.value);buildAssets()};
+document.getElementById('tradeAsset').onchange=e=>{chart(e.target.value);buildAssets();updateMarketUI()};
 document.getElementById('loginBtn').onclick=()=>currentUser?db.auth.signOut().then(()=>toast('Sesión cerrada')):showModal();
 document.getElementById('closeModal').onclick=hideModal;
 document.getElementById('signInBtn').onclick=()=>authAction('signin');
@@ -192,6 +195,6 @@ document.getElementById('copyRoom').onclick=()=>{if(!lastRoomCode)return toast('
 document.getElementById('resetBtn').textContent='Cerrar sesión';
 document.getElementById('resetBtn').onclick=()=>currentUser?db.auth.signOut():showModal();
 db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;loadData();loadRooms()});
-(async()=>{const {data}=await db.auth.getSession();currentUser=data.session?.user||null;buildAssets();chart('AAPL');await loadData();await loadRooms()})();
+(async()=>{const {data}=await db.auth.getSession();currentUser=data.session?.user||null;buildAssets();chart('AAPL');await refreshMarket();marketTimer=setInterval(refreshMarket,300000);await loadData();await loadRooms()})();
 </script>
 </body></html>
