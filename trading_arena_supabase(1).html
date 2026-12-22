@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRADING ARENA — Simulador de inversión</title>
+<style>
+:root{--bg:#090e18;--panel:#111a29;--panel2:#0d1522;--line:#223047;--muted:#91a0b7;--text:#eef3fb;--green:#21c58e;--red:#ff667a;--blue:#6c9cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#182b48 0,transparent 42%),var(--bg);color:var(--text);font:14px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:10px 13px;background:#172338;color:var(--text);font-weight:650}button:hover{border-color:#5273a5}button.primary{background:var(--green);border-color:var(--green);color:#06150f}button.danger{background:#351b29;border-color:#663044;color:#ff9baa}button:disabled{opacity:.4;cursor:not-allowed}
+.top{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;background:#0b1220eF;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{font-size:17px;font-weight:900;letter-spacing:1.6px}.brand b{color:var(--green)}.subbrand{font-size:10px;color:var(--muted);letter-spacing:1.8px;margin-top:3px}
+.topright{display:flex;align-items:center;gap:12px}.live{color:var(--green);font-size:11px}.avatar{width:32px;height:32px;border-radius:50%;background:#21385a;display:grid;place-items:center;font-weight:800}
+.shell{max-width:1450px;margin:auto;padding:24px}.heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:20px}.eyebrow{color:var(--green);font-size:10px;letter-spacing:2px;font-weight:800}.heading h1{font-size:25px;margin:6px 0 0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.panel{background:linear-gradient(145deg,#131e30,#0f1725);border:1px solid var(--line);border-radius:13px;padding:17px;min-width:0}.metric .label{font-size:11px;color:var(--muted)}.metric .value{font-size:25px;font-weight:800;letter-spacing:-.7px;margin:9px 0 4px}.positive{color:var(--green)}.negative{color:var(--red)}.metric small{font-size:11px;color:var(--muted)}
+.main{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(300px,.85fr);gap:14px;margin-top:14px}.charthead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}.symbol{font-size:20px;font-weight:800}.chartwrap{height:440px;overflow:hidden;border-radius:9px;background:#0b1220}.chartwrap iframe{width:100%;height:100%;border:0}.symbolrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chip{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#0c1523;color:#b9c7dc;font-size:11px}.chip.active{border-color:var(--green);color:var(--green);background:#10271f}
+.tradegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}.field label{font-size:11px;color:var(--muted)}input,select{width:100%;background:#091321;border:1px solid var(--line);border-radius:8px;padding:11px;color:var(--text);outline:none}input:focus,select:focus{border-color:var(--blue)}.hint{font-size:10px;color:var(--muted);line-height:1.5}.tradeactions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.section{margin-top:14px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.sectionhead h2{font-size:15px;margin:0}.table{width:100%;border-collapse:collapse;font-size:12px}.table th{text-align:left;color:var(--muted);font-weight:600;padding:11px 8px;border-bottom:1px solid var(--line)}.table td{padding:12px 8px;border-bottom:1px solid #1b293c}.table tr:last-child td{border-bottom:0}.asset{font-weight:750}.asset small{display:block;color:var(--muted);font-weight:400;margin-top:3px}.empty{text-align:center;color:var(--muted);padding:24px!important}
+.bottomgrid{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}.notice{border:1px solid #554b2a;background:#211e15;color:#d9c99c;padding:12px 14px;border-radius:10px;font-size:11px;line-height:1.5;margin-top:14px}
+.modalback{position:fixed;inset:0;background:#030711c9;display:none;place-items:center;z-index:10;padding:18px}.modal{width:min(420px,100%);background:#121d2e;border:1px solid var(--line);border-radius:16px;padding:23px}.modal h2{margin:0 0 7px}.modal p{color:var(--muted);font-size:12px;line-height:1.5}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1b2b40;border:1px solid #3c587d;padding:11px 17px;border-radius:10px;display:none;z-index:20}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.main{grid-template-columns:1fr}.bottomgrid{grid-template-columns:1fr}.chartwrap{height:380px}}
+@media(max-width:560px){.shell{padding:15px}.top{padding:0 15px}.heading{align-items:start;gap:10px;flex-direction:column}.grid{gap:8px}.panel{padding:13px}.metric .value{font-size:20px}.chartwrap{height:330px}.topright .live{display:none}.table{font-size:10px}.table th,.table td{padding:9px 5px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div><div class="brand">TRADING <b>ARENA</b></div><div class="subbrand">VIRTUAL MARKET • REAL MARKETS</div></div>
+ <div class="topright"><span class="live">● MERCADOS EN DIRECTO EN EL GRÁFICO</span><button id="loginBtn">Iniciar sesión</button><div class="avatar" id="avatar">?</div></div>
+</header>
+<main class="shell">
+ <div class="heading"><div><div class="eyebrow">PANEL DE CONTROL</div><h1>Tu cartera de inversión</h1><div class="muted" style="margin-top:5px;font-size:12px">Compite, invierte y aprende. Sin dinero real.</div></div><button id="resetBtn">↻ Reiniciar simulación</button></div>
+ <div class="grid">
+  <div class="panel metric"><div class="label">PATRIMONIO TOTAL</div><div class="value" id="equity">1.000,00 €</div><small id="equitySub">Capital inicial</small></div>
+  <div class="panel metric"><div class="label">EFECTIVO DISPONIBLE</div><div class="value" id="cash">1.000,00 €</div><small>Listo para invertir</small></div>
+  <div class="panel metric"><div class="label">VALOR INVERTIDO</div><div class="value" id="invested">0,00 €</div><small>Valor de posiciones</small></div>
+  <div class="panel metric"><div class="label">RENTABILIDAD TOTAL</div><div class="value" id="return">0,00 %</div><small id="pnl">0,00 € de beneficio</small></div>
+ </div>
+ <div class="main">
+  <section class="panel">
+   <div class="charthead"><div><div class="eyebrow">MERCADO SELECCIONADO</div><div class="symbol" id="selectedName">Apple · AAPL</div></div><select id="marketFilter" style="width:auto"><option value="all">Todos los mercados</option><option value="stock">Acciones</option><option value="crypto">Criptomonedas</option></select></div>
+   <div class="chartwrap" id="chart"><div style="padding:25px;color:#91a0b7">Cargando gráfico de mercado…</div></div>
+   <div class="symbolrow" id="symbols"></div>
+   <div class="hint" style="margin-top:10px">Gráficos proporcionados por TradingView. Las cotizaciones pueden tener retraso según el mercado y el proveedor.</div>
+  </section>
+  <aside class="panel">
+   <div class="eyebrow">OPERAR</div><h2 style="margin:6px 0;font-size:19px">Nueva operación</h2>
+   <div class="field"><label>ACTIVO</label><select id="tradeAsset"></select></div>
+   <div class="tradegrid"><div class="field"><label>TIPO DE ORDEN</label><select id="orderType"><option>Mercado (simulada)</option></select></div><div class="field"><label>DIVISA</label><input value="EUR (€)" disabled></div></div>
+   <div class="field"><label>PRECIO POR UNIDAD (€)</label><input id="price" type="number" min="0.000001" step="any" placeholder="Introduce el precio visto en el gráfico"></div>
+   <div class="field"><label>CANTIDAD</label><input id="quantity" type="number" min="0.000001" step="any" placeholder="Ej. 0,25"></div>
+   <div class="field"><label>IMPORTE ESTIMADO</label><div id="estimate" style="font-size:20px;font-weight:800">0,00 €</div></div>
+   <div class="tradeactions"><button class="primary" id="buyBtn">Comprar</button><button class="danger" id="sellBtn">Vender</button></div>
+   <p class="hint">Para evitar precios inventados, introduce el precio que aparece en el gráfico. Las operaciones solo modifican tu cartera virtual.</p>
+   <div class="notice">⚠️ Simulador educativo. No ejecuta órdenes reales. Los precios de compra/venta se introducen manualmente y no incluyen comisiones ni deslizamiento.</div>
+  </aside>
+ </div>
+ <div class="bottomgrid section">
+  <section class="panel"><div class="sectionhead"><h2>Mis posiciones</h2><span class="muted" style="font-size:11px" id="positionCount">0 activos</span></div><table class="table"><thead><tr><th>ACTIVO</th><th>CANTIDAD</th><th>PRECIO MEDIO</th><th>COSTE</th></tr></thead><tbody id="positions"><tr><td class="empty" colspan="4">Todavía no tienes inversiones.</td></tr></tbody></table></section>
+  <section class="panel"><div class="sectionhead"><h2>Últimas operaciones</h2><span class="muted" style="font-size:11px">Historial sincronizado</span></div><table class="table"><thead><tr><th>OPERACIÓN</th><th>ACTIVO</th><th>IMPORTE</th></tr></thead><tbody id="history"><tr><td class="empty" colspan="3">No hay operaciones todavía.</td></tr></tbody></table></section>
+ </div>
+ <div class="bottomgrid section">
+  <section class="panel"><div class="sectionhead"><h2>🏆 Clasificación</h2><span class="muted" style="font-size:11px">Clasificación global</span></div><table class="table"><thead><tr><th>#</th><th>JUGADOR</th><th>PATRIMONIO</th></tr></thead><tbody><tr><td>1</td><td>Tu cuenta</td><td id="rankValue">1.000,00 €</td></tr><tr><td>—</td><td class="muted">Invita amigos para competir</td><td>—</td></tr></tbody></table></section>
+  <section class="panel"><div class="sectionhead"><h2>👥 Jugar con amigos</h2></div><p class="muted" style="font-size:12px;line-height:1.6">Compite con otros jugadores. Tus salas solo son visibles para sus participantes.</p><div class="field"><label>CÓDIGO DE SALA</label><input id="roomName" placeholder="Nombre de la sala" maxlength="40"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button id="createRoomBtn">Crear sala</button><button id="copyRoom">Copiar último código</button></div><div class="field"><label>UNIRSE CON CÓDIGO</label><input id="joinCode" maxlength="8" placeholder="8 caracteres"></div><button id="joinRoomBtn" style="width:100%">Unirse a sala</button><div id="roomStatus" class="hint" style="margin-top:10px">Inicia sesión para ver tus salas.</div></section>
+ </div>
+ <div class="notice">Las cuentas, el efectivo virtual, las posiciones y el historial se guardan en Supabase. Los gráficos proceden de TradingView. El precio de cada operación se introduce manualmente. El gráfico es de TradingView; el precio introducido no se verifica contra una cotización independiente.</div>
+</main>
+<div class="modalback" id="modal"><div class="modal"><div class="eyebrow">CUENTA DE JUGADOR</div><h2>Bienvenido a Trading Arena</h2><p>Regístrate o inicia sesión para guardar tu cartera y competir desde cualquier dispositivo.</p><div class="field"><label>NOMBRE DE JUGADOR (SOLO AL REGISTRARTE)</label><input id="username" maxlength="24" placeholder="Tu nombre de jugador"></div><div class="field"><label>CORREO ELECTRÓNICO</label><input id="email" type="email" autocomplete="email" placeholder="tu@email.com"></div><div class="field"><label>CONTRASEÑA</label><input id="password" type="password" autocomplete="current-password" placeholder="Mínimo 8 caracteres"></div><button class="primary" style="width:100%" id="signInBtn">Iniciar sesión</button><button style="width:100%;margin-top:8px" id="signUpBtn">Crear cuenta</button><button style="width:100%;margin-top:8px" id="closeModal">Cancelar</button></div></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://lprnwxkhdeuopwyqxsoc.supabase.co';
+const SUPABASE_KEY='sb_publishable_IQ1xByb8NnEiD9XRW5wzvg_hKkUnjTY';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const assets=[
+ {s:'AAPL',n:'Apple',t:'stock',tv:'NASDAQ:AAPL'},{s:'NVDA',n:'NVIDIA',t:'stock',tv:'NASDAQ:NVDA'},{s:'TSLA',n:'Tesla',t:'stock',tv:'NASDAQ:TSLA'},{s:'MSFT',n:'Microsoft',t:'stock',tv:'NASDAQ:MSFT'},{s:'AMZN',n:'Amazon',t:'stock',tv:'NASDAQ:AMZN'},{s:'GOOGL',n:'Alphabet',t:'stock',tv:'NASDAQ:GOOGL'},{s:'BTC',n:'Bitcoin',t:'crypto',tv:'BINANCE:BTCUSDT'},{s:'ETH',n:'Ethereum',t:'crypto',tv:'BINANCE:ETHUSDT'},{s:'SOL',n:'Solana',t:'crypto',tv:'BINANCE:SOLUSDT'},{s:'XRP',n:'XRP',t:'crypto',tv:'BINANCE:XRPUSDT'}
+];
+const fmt=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(Number(n)||0);
+const num=n=>new Intl.NumberFormat('es-ES',{maximumFractionDigits:8}).format(Number(n)||0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const blank=()=>({cash:1000,positions:{},history:[],user:'',selected:'AAPL'});
+let state=blank(),currentUser=null,lastRoomCode='';
+function asset(s){return assets.find(a=>a.s===s)||{s,n:s,t:'stock',tv:'NASDAQ:AAPL'}}
+function totalCost(){return Object.values(state.positions).reduce((a,p)=>a+Number(p.qty)*Number(p.avg),0)}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',2800)}
+function showModal(){document.getElementById('modal').style.display='grid'}
+function hideModal(){document.getElementById('modal').style.display='none'}
+function render(){
+ const invested=totalCost(),equity=Number(state.cash)+invested;
+ document.getElementById('cash').textContent=fmt(state.cash);
+ document.getElementById('invested').textContent=fmt(invested);
+ document.querySelector('#invested').parentElement.querySelector('.label').textContent='VALOR INVERTIDO (COSTE)';
+ document.getElementById('equity').textContent=fmt(equity);
+ document.querySelector('#equity').parentElement.querySelector('.label').textContent='PATRIMONIO (COSTE)';
+ document.getElementById('rankValue').textContent=fmt(equity);
+ const r=(equity-1000)/1000*100,re=document.getElementById('return');
+ re.textContent=(r>=0?'+':'')+r.toFixed(2).replace('.',',')+' %';
+ re.className='value '+(r>=0?'positive':'negative');
+ document.getElementById('pnl').textContent=fmt(equity-1000)+' frente al inicio';
+ document.getElementById('avatar').textContent=(state.user||'?').slice(0,1).toUpperCase();
+ document.getElementById('loginBtn').textContent=state.user||'Iniciar sesión';
+ const rows=Object.entries(state.positions).filter(([s,p])=>Number(p.qty)>1e-10);
+ document.getElementById('positionCount').textContent=rows.length+' activos';
+ document.getElementById('positions').innerHTML=rows.length?rows.map(([s,p])=>`<tr><td class="asset">${esc(asset(s).n)}<small>${esc(s)}</small></td><td>${num(p.qty)}</td><td>${fmt(p.avg)}</td><td>${fmt(p.qty*p.avg)}</td></tr>`).join(''):'<tr><td class="empty" colspan="4">Todavía no tienes inversiones.</td></tr>';
+ document.getElementById('history').innerHTML=state.history.length?state.history.slice(0,7).map(h=>`<tr><td class="${h.side==='buy'?'positive':'negative'}">${h.side==='buy'?'COMPRA':'VENTA'}</td><td>${esc(h.symbol)}</td><td>${fmt(h.total)}</td></tr>`).join(''):'<tr><td class="empty" colspan="3">No hay operaciones todavía.</td></tr>';
+}
+async function loadData(){
+ if(!currentUser){state=blank();render();renderLeaderboard([]);return}
+ const [pr,po,tr,lb]=await Promise.all([
+  db.from('profiles').select('username,cash_balance').eq('id',currentUser.id).single(),
+  db.from('positions').select('symbol,asset_type,quantity,average_price').eq('user_id',currentUser.id),
+  db.from('trades').select('symbol,side,total,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(30),
+  db.rpc('get_leaderboard')
+ ]);
+ if(pr.error){toast('No se pudo cargar el perfil: '+pr.error.message);return}
+ state.user=pr.data.username;state.cash=Number(pr.data.cash_balance);state.positions={};
+ (po.data||[]).forEach(p=>state.positions[p.symbol]={qty:Number(p.quantity),avg:Number(p.average_price)});
+ state.history=(tr.data||[]).map(t=>({symbol:t.symbol,side:t.side,total:Number(t.total)}));
+ render();renderLeaderboard(lb.data||[]);
+}
+function renderLeaderboard(rows){
+ const body=document.querySelector('#rankValue')?.closest('tbody');
+ if(!body)return;
+ body.innerHTML=rows.length?rows.slice(0,10).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.username)}${r.username===state.user?' (tú)':''}</td><td>${fmt(r.net_worth_at_cost)}</td></tr>`).join(''):'<tr><td class="empty" colspan="3">Todavía no hay jugadores.</td></tr>';
+}
+function chart(s){
+ const a=asset(s);state.selected=s;
+ document.getElementById('selectedName').textContent=a.n+' · '+a.s;
+ document.getElementById('tradeAsset').value=s;
+ document.getElementById('chart').innerHTML=`<iframe title="Gráfico ${esc(a.n)}" src="https://s.tradingview.com/widgetembed/?frameElementId=tradingview_${encodeURIComponent(s)}&symbol=${encodeURIComponent(a.tv)}&interval=D&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=0B1220&studies=[]&theme=dark&style=1&timezone=Europe%2FMadrid&withdateranges=1&hideideas=1&locale=es" allowtransparency="true" scrolling="no"></iframe>`;
+}
+function buildAssets(){
+ const filter=document.getElementById('marketFilter').value,list=assets.filter(a=>filter==='all'||a.t===filter);
+ document.getElementById('symbols').innerHTML=list.map(a=>`<button class="chip ${state.selected===a.s?'active':''}" data-sym="${a.s}">${a.s}</button>`).join('');
+ document.querySelectorAll('[data-sym]').forEach(b=>b.onclick=()=>{chart(b.dataset.sym);buildAssets()});
+ document.getElementById('tradeAsset').innerHTML=assets.map(a=>`<option value="${a.s}">${a.n} (${a.s})</option>`).join('');
+ document.getElementById('tradeAsset').value=state.selected;
+}
+function estimate(){const p=Number(document.getElementById('price').value)||0,q=Number(document.getElementById('quantity').value)||0;document.getElementById('estimate').textContent=fmt(p*q)}
+async function trade(side){
+ if(!currentUser)return showModal();
+ const symbol=document.getElementById('tradeAsset').value,price=Number(document.getElementById('price').value),quantity=Number(document.getElementById('quantity').value),a=asset(symbol);
+ if(!Number.isFinite(price)||!Number.isFinite(quantity)||price<=0||quantity<=0)return toast('Introduce un precio y una cantidad válidos.');
+ const {error}=await db.rpc('execute_virtual_trade',{p_symbol:symbol,p_asset_type:a.t,p_side:side,p_quantity:quantity,p_price:price});
+ if(error)return toast('Operación no realizada: '+error.message);
+ await loadData();toast(side==='buy'?'Compra virtual realizada':'Venta virtual realizada');
+}
+async function authAction(mode){
+ const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value,username=document.getElementById('username').value.trim();
+ if(!email||!password)return toast('Introduce correo y contraseña.');
+ if(password.length<8)return toast('La contraseña debe tener al menos 8 caracteres.');
+ let result;
+ if(mode==='signup'){
+  if(username.length<3)return toast('El nombre debe tener al menos 3 caracteres.');
+  result=await db.auth.signUp({email,password,options:{data:{username}}});
+ }else result=await db.auth.signInWithPassword({email,password});
+ if(result.error)return toast(result.error.message);
+ if(mode==='signup'&&!result.data.session){toast('Cuenta creada. Revisa tu correo para confirmar el registro.');return}
+ hideModal();toast(mode==='signup'?'Cuenta creada':'Sesión iniciada');
+}
+async function loadRooms(){
+ if(!currentUser){document.getElementById('roomStatus').textContent='Inicia sesión para ver tus salas.';return}
+ const {data,error}=await db.from('room_members').select('room_id,rooms(name,code)').eq('user_id',currentUser.id);
+ if(error){document.getElementById('roomStatus').textContent='No se pudieron cargar las salas.';return}
+ document.getElementById('roomStatus').innerHTML=data?.length?data.map(x=>`<div>${esc(x.rooms?.name||'Sala')} · <b>${esc(x.rooms?.code||'')}</b></div>`).join(''):'Todavía no perteneces a ninguna sala.';
+}
+async function createRoom(){
+ if(!currentUser)return showModal();
+ const name=document.getElementById('roomName').value.trim();if(!name)return toast('Escribe un nombre para la sala.');
+ const {data,error}=await db.rpc('create_room',{p_name:name});
+ if(error)return toast(error.message);
+ lastRoomCode=data?.[0]?.room_code||'';document.getElementById('joinCode').value=lastRoomCode;
+ await loadRooms();toast('Sala creada. Código: '+lastRoomCode);
+}
+async function joinRoom(){
+ if(!currentUser)return showModal();
+ const code=document.getElementById('joinCode').value.trim().toUpperCase();
+ const {error}=await db.rpc('join_room',{p_code:code});
+ if(error)return toast(error.message);
+ await loadRooms();toast('Te has unido a la sala.');
+}
+document.getElementById('price').addEventListener('input',estimate);
+document.getElementById('quantity').addEventListener('input',estimate);
+document.getElementById('buyBtn').onclick=()=>trade('buy');
+document.getElementById('sellBtn').onclick=()=>trade('sell');
+document.getElementById('marketFilter').onchange=buildAssets;
+document.getElementById('tradeAsset').onchange=e=>{chart(e.target.value);buildAssets()};
+document.getElementById('loginBtn').onclick=()=>currentUser?db.auth.signOut().then(()=>toast('Sesión cerrada')):showModal();
+document.getElementById('closeModal').onclick=hideModal;
+document.getElementById('signInBtn').onclick=()=>authAction('signin');
+document.getElementById('signUpBtn').onclick=()=>authAction('signup');
+document.getElementById('createRoomBtn').onclick=createRoom;
+document.getElementById('joinRoomBtn').onclick=joinRoom;
+document.getElementById('copyRoom').onclick=()=>{if(!lastRoomCode)return toast('Crea o selecciona una sala primero.');navigator.clipboard?.writeText(lastRoomCode).then(()=>toast('Código copiado')).catch(()=>toast('Código: '+lastRoomCode))};
+document.getElementById('resetBtn').textContent='Cerrar sesión';
+document.getElementById('resetBtn').onclick=()=>currentUser?db.auth.signOut():showModal();
+db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;loadData();loadRooms()});
+(async()=>{const {data}=await db.auth.getSession();currentUser=data.session?.user||null;buildAssets();chart('AAPL');await loadData();await loadRooms()})();
+</script>
+</body></html>
