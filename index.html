@@ -141,7 +141,7 @@ function render(){
  document.getElementById('equity').textContent=fmt(equity);
  document.querySelector('#equity').parentElement.querySelector('.label').textContent='PATRIMONIO TOTAL';
  document.getElementById('rankValue').textContent=fmt(equity);
- const r=Number(state.frozenReturnPct)||0,frozenEur=r*10,re=document.getElementById('return');
+ const r=Number(state.frozenReturnPct)||0,frozenEur=Number(state.frozenReturnEur)||0,re=document.getElementById('return');
  re.textContent=(r>=0?'+':'')+r.toFixed(2).replace('.',',')+' %';
  re.className='value '+(r>=0?'positive':'negative');
  document.getElementById('pnl').textContent=fmt(frozenEur)+' · valor congelado';
@@ -224,7 +224,7 @@ async function loadTechnicalAnalysis(symbol){
 }
 function renderPersonalStats(){
  const el=document.getElementById('personalStats');if(!el)return;const trades=state.history||[],buys=trades.filter(x=>x.side==='buy'),sells=trades.filter(x=>x.side==='sell'),volume=trades.reduce((a,x)=>a+Number(x.total||0),0),holdings=Object.entries(state.positions).filter(([s,p])=>Number(p.qty)>0).map(([s,p])=>({symbol:s,pnl:(Number(marketQuotes[s]?.price_eur)||Number(p.avg))-Number(p.avg)})).sort((a,b)=>b.pnl-a.pnl),best=holdings[0],ret=Number(state.frozenReturnPct)||0;
- el.innerHTML='<div class="statbox"><span class="hint">Operaciones</span><b>'+trades.length+'</b><small class="hint">'+buys.length+' compras · '+sells.length+' ventas</small></div><div class="statbox"><span class="hint">Volumen operado</span><b>'+fmt(volume)+'</b><small class="hint">Últimas '+trades.length+' operaciones</small></div><div class="statbox"><span class="hint">Activos en cartera</span><b>'+holdings.length+'</b><small class="hint">Posiciones abiertas</small></div><div class="statbox"><span class="hint">Mejor posición</span><b>'+(best?esc(best.symbol):'—')+'</b><small class="hint">'+(best?fmt(best.pnl)+' por unidad':'Sin posiciones')+'</small></div>';document.getElementById('statsNote').textContent='Rentabilidad total congelada: '+(ret>=0?'+':'')+ret.toFixed(2).replace('.',',')+' % · No cambia con nuevas operaciones ni cotizaciones.';
+ el.innerHTML='<div class="statbox"><span class="hint">Operaciones</span><b>'+trades.length+'</b><small class="hint">'+buys.length+' compras · '+sells.length+' ventas</small></div><div class="statbox"><span class="hint">Volumen operado</span><b>'+fmt(volume)+'</b><small class="hint">Últimas '+trades.length+' operaciones</small></div><div class="statbox"><span class="hint">Activos en cartera</span><b>'+holdings.length+'</b><small class="hint">Posiciones abiertas</small></div><div class="statbox"><span class="hint">Mejor posición</span><b>'+(best?esc(best.symbol):'—')+'</b><small class="hint">'+(best?fmt(best.pnl)+' por unidad':'Sin posiciones')+'</small></div>';document.getElementById('statsNote').textContent='Rentabilidad total congelada: '+(ret>=0?'+':'')+ret.toFixed(2).replace('.',',')+' % · '+fmt(Number(state.frozenReturnEur)||0)+' · Las bonificaciones excepcionales se excluyen y no modifican este resultado.';
 }
 
 function renderFullHistory(){
