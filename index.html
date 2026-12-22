@@ -220,11 +220,12 @@ function render(){
  const invested=totalMarketValue(),grossCash=Math.max(0,Number(state.cash)||0),bonus=Math.max(0,Number(state.excludedBonus)||0);
  // El bonus se consume primero al operar: la parte aún presente en efectivo no se muestra.
  const hiddenBonusCash=Math.min(grossCash,bonus),visibleCash=Math.max(0,grossCash-hiddenBonusCash);
+ const bonusInvested=Math.max(0,bonus-hiddenBonusCash),visibleInvested=Math.max(0,invested-bonusInvested);
  const equity=grossCash+invested-bonus;
  document.getElementById('cash').textContent=fmt(visibleCash);
  document.getElementById('cash').parentElement.querySelector('small').textContent='Efectivo propio · bonus excluido';
- document.getElementById('invested').textContent=fmt(invested);
- document.querySelector('#invested').parentElement.querySelector('.label').textContent='VALOR ACTUAL DE ACTIVOS';
+ document.getElementById('invested').textContent=fmt(visibleInvested);
+ document.querySelector('#invested').parentElement.querySelector('.label').textContent='VALOR INVERTIDO NETO';
  document.getElementById('equity').textContent=fmt(equity);
  document.querySelector('#equity').parentElement.querySelector('.label').textContent='PATRIMONIO SIN DINERO AÑADIDO';
  document.getElementById('rankValue').textContent=fmt(equity);
