@@ -207,11 +207,9 @@ function renderPublicTraders(rows){
 }
 async function loadMarketMovers(){
  const el=document.getElementById('movers');if(!el)return;
- const {data,error}=await db.from('market_price_history').select('symbol,price_eur,captured_at').gte('captured_at',new Date(Date.now()-86400000).toISOString()).order('captured_at',{ascending:true}).limit(10000);
+ const {data,error}=await db.rpc('get_market_movers');
  if(error||!data?.length){el.innerHTML='<tr><td class="empty" colspan="3">Recopilando histórico de mercado.</td></tr>';return}
- const grouped={};data.forEach(x=>(grouped[x.symbol]??=[]).push(x));
- const rows=Object.entries(grouped).filter(([,a])=>a.length>1).map(([symbol,a])=>({symbol,price:Number(a[a.length-1].price_eur),change:(Number(a[a.length-1].price_eur)/Number(a[0].price_eur)-1)*100})).sort((a,b)=>Math.abs(b.change)-Math.abs(a.change)).slice(0,8);
- el.innerHTML=rows.length?rows.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+fmt(x.price)+'</td><td class="'+(x.change>=0?'positive':'negative')+'">'+(x.change>0?'+':'')+x.change.toFixed(2).replace('.',',')+' %</td></tr>').join(''):'<tr><td class="empty" colspan="3">Aún no hay variaciones suficientes.</td></tr>';
+ el.innerHTML=data.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+fmt(x.price_eur)+'</td><td class="'+(Number(x.change_pct)>=0?'positive':'negative')+'">'+(Number(x.change_pct)>0?'+':'')+Number(x.change_pct).toFixed(2).replace('.',',')+' %</td></tr>').join('');
 }
 
 function renderLeaderboard(rows){
