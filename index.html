@@ -212,6 +212,7 @@ async function loadMarketMovers(){
  el.innerHTML=data.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+fmt(x.price_eur)+'</td><td class="'+(Number(x.change_pct)>=0?'positive':'negative')+'">'+(Number(x.change_pct)>0?'+':'')+Number(x.change_pct).toFixed(2).replace('.',',')+' %</td></tr>').join('');
 }
 
+async function refreshLeaderboard(){if(!currentUser)return;try{const {data,error}=await db.rpc('get_leaderboard');if(!error)renderLeaderboard(data||[])}catch(e){console.warn('No se pudo actualizar la clasificación',e)}}
 function renderLeaderboard(rows){
  const body=document.querySelector('#rankValue')?.closest('tbody');
  if(!body)return;
@@ -307,6 +308,6 @@ document.getElementById('copyRoom').onclick=()=>{if(!lastRoomCode)return toast('
 document.getElementById('resetBtn').textContent='Cerrar sesión';
 document.getElementById('resetBtn').onclick=()=>currentUser?db.auth.signOut():showModal();
 db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;if(session)hideModal();queueMicrotask(()=>{loadData();loadRooms()})});
-(async()=>{const {data}=await db.auth.getSession();currentUser=data.session?.user||null;buildAssets();chart('AAPL');await refreshMarket();marketTimer=setInterval(async()=>{await refreshMarket();if(currentUser)await loadData()},300000);await loadData();await loadRooms()})();
+(async()=>{const {data}=await db.auth.getSession();currentUser=data.session?.user||null;buildAssets();chart('AAPL');await refreshMarket();marketTimer=setInterval(async()=>{await refreshMarket();if(currentUser)await loadData()},300000);setInterval(refreshLeaderboard,180000);await loadData();await loadRooms()})();
 </script>
 </body></html>
