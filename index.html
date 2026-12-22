@@ -56,6 +56,23 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
   <section class="panel"><div class="sectionhead"><h2>Mis posiciones</h2><span class="muted" style="font-size:11px" id="positionCount">0 activos</span></div><table class="table"><thead><tr><th>ACTIVO</th><th>CANTIDAD</th><th>PRECIO MEDIO</th><th>VALOR ACTUAL</th></tr></thead><tbody id="positions"><tr><td class="empty" colspan="4">Todavía no tienes inversiones.</td></tr></tbody></table></section>
   <section class="panel"><div class="sectionhead"><h2>Últimas operaciones</h2><span class="muted" style="font-size:11px">Historial sincronizado</span></div><table class="table"><thead><tr><th>OPERACIÓN</th><th>ACTIVO</th><th>IMPORTE</th></tr></thead><tbody id="history"><tr><td class="empty" colspan="3">No hay operaciones todavía.</td></tr></tbody></table></section>
  </div>
+ <div class="section">
+  <section class="panel">
+   <div class="eyebrow">GESTIÓN DE CARTERA</div>
+   <div class="sectionhead" style="margin-top:5px"><h2>Vender acciones</h2><span class="muted" style="font-size:11px">Solo acciones que ya tienes</span></div>
+   <div class="tradegrid">
+    <div class="field"><label>ACCIÓN EN CARTERA</label><select id="sellStock"></select></div>
+    <div class="field"><label>ACCIONES DISPONIBLES</label><div id="sellAvailable" style="font-size:18px;font-weight:800;padding:10px 0">0</div></div>
+   </div>
+   <div class="tradegrid">
+    <div class="field"><label>CANTIDAD A VENDER</label><input id="sellQuantity" type="number" min="0.000001" step="any" placeholder="Cantidad"></div>
+    <div class="field"><label>PRECIO ACTUAL SIMULADO (€)</label><div id="sellPrice" style="font-size:18px;font-weight:800;padding:10px 0">—</div></div>
+   </div>
+   <div class="field"><label>INGRESO ESTIMADO</label><div id="sellEstimate" style="font-size:20px;font-weight:800">0,00 €</div></div>
+   <button class="danger" id="sellStockBtn" style="width:100%">Vender acciones seleccionadas</button>
+   <p class="hint" style="margin-top:9px">La venta se ejecuta con el precio calculado por el servidor al confirmar. El importe se añade a tu efectivo virtual. No se puede vender más cantidad de la que tienes.</p>
+  </section>
+ </div>
  <div class="bottomgrid section">
   <section class="panel"><div class="sectionhead"><h2>🏆 Clasificación</h2><span class="muted" style="font-size:11px">Efectivo + valor actual de la cartera</span></div><table class="table"><thead><tr><th>#</th><th>JUGADOR</th><th>PATRIMONIO</th></tr></thead><tbody><tr><td>1</td><td>Tu cuenta</td><td id="rankValue">1.000,00 €</td></tr><tr><td>—</td><td class="muted">Invita amigos para competir</td><td>—</td></tr></tbody></table></section>
   <section class="panel"><div class="sectionhead"><h2>👥 Jugar con amigos</h2></div><p class="muted" style="font-size:12px;line-height:1.6">Compite con otros jugadores. Tus salas solo son visibles para sus participantes.</p><div class="field"><label>CÓDIGO DE SALA</label><input id="roomName" placeholder="Nombre de la sala" maxlength="40"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button id="createRoomBtn">Crear sala</button><button id="copyRoom">Copiar último código</button></div><div class="field"><label>UNIRSE CON CÓDIGO</label><input id="joinCode" maxlength="8" placeholder="8 caracteres"></div><button id="joinRoomBtn" style="width:100%">Unirse a sala</button><div id="roomStatus" class="hint" style="margin-top:10px">Inicia sesión para ver tus salas.</div></section>
@@ -101,6 +118,7 @@ function render(){
  document.getElementById('positionCount').textContent=rows.length+' activos';
  document.getElementById('positions').innerHTML=rows.length?rows.map(([s,p])=>`<tr><td class="asset">${esc(asset(s).n)}<small>${esc(s)}</small></td><td>${num(p.qty)}</td><td>${fmt(p.avg)}</td><td>${fmt(p.qty*(Number(marketQuotes[s]?.price_eur)||Number(p.avg)))}</td></tr>`).join(''):'<tr><td class="empty" colspan="4">Todavía no tienes inversiones.</td></tr>';
  document.getElementById('history').innerHTML=state.history.length?state.history.slice(0,7).map(h=>`<tr><td class="${h.side==='buy'?'positive':'negative'}">${h.side==='buy'?'COMPRA':'VENTA'}</td><td>${esc(h.symbol)}</td><td>${fmt(h.total)}</td></tr>`).join(''):'<tr><td class="empty" colspan="3">No hay operaciones todavía.</td></tr>';
+ updateSellPanel();
 }
 async function loadData(){
  if(!currentUser){state=blank();render();renderLeaderboard([]);return}
@@ -134,15 +152,29 @@ function buildAssets(){
  document.getElementById('tradeAsset').innerHTML=assets.map(a=>`<option value="${a.s}">${a.n} (${a.s})</option>`).join('');
  document.getElementById('tradeAsset').value=state.selected;
 }
+function updateSellPanel(){
+ const sel=document.getElementById('sellStock');if(!sel)return;
+ const held=assets.filter(a=>a.t==='stock'&&Number(state.positions[a.s]?.qty)>1e-10);
+ const previous=sel.value;
+ sel.innerHTML=held.length?held.map(a=>`<option value="${a.s}">${a.n} (${a.s})</option>`).join(''):'<option value="">No tienes acciones</option>';
+ if(held.some(a=>a.s===previous))sel.value=previous;
+ const s=sel.value,p=state.positions[s],qty=Number(p?.qty)||0,price=Number(marketQuotes[s]?.price_eur)||0;
+ document.getElementById('sellAvailable').textContent=num(qty);
+ document.getElementById('sellPrice').textContent=price>0?fmt(price):'Cotización no disponible';
+ const amount=Number(document.getElementById('sellQuantity').value)||0;
+ document.getElementById('sellEstimate').textContent=price>0?fmt(amount*price):'—';
+ document.getElementById('sellStockBtn').disabled=!s||qty<=0||price<=0;
+ document.getElementById('sellQuantity').max=String(qty||'');
+}
 function updateMarketUI(){const s=document.getElementById('tradeAsset').value,a=asset(s),q=marketQuotes[s],pe=document.getElementById('marketPrice'),ue=document.getElementById('marketUpdated');if(q&&Number(q.price_eur)>0){pe.textContent=fmt(q.price_eur);ue.textContent=a.t==='stock'?'PRECIO SIMULADO · no representa el mercado real':'Binance Spot · '+(marketUpdatedAt?new Date(marketUpdatedAt).toLocaleTimeString('es-ES'):'actualizado')+' · cada 5 min'}else{pe.textContent='Cotización no disponible';ue.textContent='No se permite operar sin cotización válida.'}estimate()}
-async function refreshMarket(){try{const r=await fetch(MARKET_FN,{cache:'no-store'});if(!r.ok)throw new Error('Proveedor no disponible');const d=await r.json();marketQuotes={...(d.quotes||{}),...(d.stock_quotes||{})};marketUpdatedAt=d.updated_at||new Date().toISOString();updateMarketUI();render()}catch(e){document.getElementById('marketPrice').textContent='Cotización no disponible';document.getElementById('marketUpdated').textContent='No se ha podido actualizar. Inténtalo más tarde.'}}
+async function refreshMarket(){try{const r=await fetch(MARKET_FN,{cache:'no-store'});if(!r.ok)throw new Error('Proveedor no disponible');const d=await r.json();marketQuotes={...(d.quotes||{}),...(d.stock_quotes||{})};marketUpdatedAt=d.updated_at||new Date().toISOString();updateMarketUI();render();updateSellPanel()}catch(e){document.getElementById('marketPrice').textContent='Cotización no disponible';document.getElementById('marketUpdated').textContent='No se ha podido actualizar. Inténtalo más tarde.'}}
 function estimate(){const s=document.getElementById('tradeAsset').value,q=Number(document.getElementById('quantity').value)||0,p=Number(marketQuotes[s]?.price_eur)||0;document.getElementById('estimate').textContent=p>0?fmt(p*q):'—'}
 async function trade(side){
  if(!currentUser)return showModal();
  const symbol=document.getElementById('tradeAsset').value,a=asset(symbol),quantity=Number(document.getElementById('quantity').value);
  if(!Number.isFinite(quantity)||quantity<=0)return toast('Introduce una cantidad válida.');
  try{let {data:sd}=await db.auth.getSession();let session=sd.session;if(!session||!session.access_token||session.expires_at*1000<Date.now()+30000){const refreshed=await db.auth.refreshSession();session=refreshed.data.session;if(refreshed.error)throw refreshed.error}if(!session?.access_token)return toast('No se ha podido recuperar tu sesión. Vuelve a iniciar sesión.');const {data:verified,error:verifyError}=await db.auth.getUser(session.access_token);if(verifyError||!verified.user)return toast('Tu sesión no es válida. Inicia sesión de nuevo.');currentUser=verified.user;
- const response=await fetch(MARKET_FN,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_KEY},body:JSON.stringify({symbol,side,quantity})});const result=await response.json();if(!response.ok||!result.success)return toast('Operación no realizada: '+(result.error||'Error del proveedor'));await refreshMarket();await loadData();toast((side==='buy'?'Compra':'Venta')+' virtual realizada a '+fmt(result.quote.price_eur)+(result.quote.simulated?' · precio simulado':''))}catch(e){toast('No se pudo completar la operación: '+(e.message||'error de sesión o conexión'))}
+ const response=await fetch(MARKET_FN,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_KEY},body:JSON.stringify({symbol,side,quantity})});const result=await response.json();if(!response.ok||!result.success)return toast('Operación no realizada: '+(result.error||'Error del proveedor'));await refreshMarket();await loadData();document.getElementById('sellQuantity').value='';updateSellPanel();toast((side==='buy'?'Compra':'Venta')+' virtual realizada a '+fmt(result.quote.price_eur)+(result.quote.simulated?' · precio simulado':''))}catch(e){toast('No se pudo completar la operación: '+(e.message||'error de sesión o conexión'))}
 }
 async function authAction(mode){
  const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value,username=document.getElementById('username').value.trim();
@@ -179,6 +211,9 @@ async function joinRoom(){
  await loadRooms();toast('Te has unido a la sala.');
 }
 document.getElementById('quantity').addEventListener('input',estimate);
+document.getElementById('sellStock').addEventListener('change',()=>{document.getElementById('sellQuantity').value='';updateSellPanel()});
+document.getElementById('sellQuantity').addEventListener('input',updateSellPanel);
+document.getElementById('sellStockBtn').onclick=()=>{const s=document.getElementById('sellStock').value,q=Number(document.getElementById('sellQuantity').value),held=Number(state.positions[s]?.qty)||0;if(!s)return toast('No tienes acciones para vender.');if(!Number.isFinite(q)||q<=0)return toast('Introduce una cantidad válida.');if(q>held+1e-10)return toast('No puedes vender más acciones de las que tienes.');document.getElementById('tradeAsset').value=s;trade('sell')};
 document.getElementById('quantity').addEventListener('input',estimate);
 document.getElementById('buyBtn').onclick=()=>trade('buy');
 document.getElementById('sellBtn').onclick=()=>trade('sell');
