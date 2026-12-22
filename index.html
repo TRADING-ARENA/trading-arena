@@ -103,7 +103,7 @@ button.primary:hover{box-shadow:0 0 24px #e879f9aa;transform:translateY(-1px)}
 <body>
 <header class="top">
  <div class="brandlock"><div class="brandcrown">♛</div><div><div class="brand">TRADING <b>ARENA</b></div><div class="subbrand">COMPETICIÓN DE MERCADOS VIRTUALES</div></div></div>
- <div class="topright"><span class="live">● MERCADOS EN DIRECTO EN EL GRÁFICO</span><button id="loginBtn" type="button" onclick="document.getElementById('modal').style.display='grid'">Iniciar sesión</button><div class="avatar" id="avatar">?</div></div>
+ <div class="topright"><span class="live">● MERCADOS EN DIRECTO EN EL GRÁFICO</span><select id="arenaLanguage" aria-label="Language / Idioma" title="Cambiar idioma" data-no-translate="1" style="width:auto;max-width:145px;padding:8px 9px;font-size:12px"><option value="es">🇪🇸 Español</option><option value="en">🇬🇧 English</option><option value="fr">🇫🇷 Français</option><option value="pt">🇵🇹 Português</option><option value="de">🇩🇪 Deutsch</option><option value="it">🇮🇹 Italiano</option></select><button id="loginBtn" type="button" onclick="document.getElementById('modal').style.display='grid'">Iniciar sesión</button><div class="avatar" id="avatar">?</div></div>
 </header>
 <main class="shell" id="inicio">
  <nav class="quicknav" aria-label="Acceso rápido a secciones">
@@ -841,4 +841,23 @@ document.getElementById('resetBtn').onclick=()=>currentUser?db.auth.signOut():sh
 db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;connectRealtime(currentUser);if(session)hideModal();if(session&&_event==='SIGNED_IN'&&authCallbackPending){const provider=session.user?.app_metadata?.provider;history.replaceState({},document.title,window.location.pathname);setTimeout(()=>toast(provider==='google'?'¡Conexión con Google completada!':'¡Correo electrónico confirmado! Tu cuenta está activa.'),0)}queueMicrotask(()=>{loadData();loadRooms();loadDuels()})});
 (async()=>{const {data}=await db.auth.getSession();currentUser=data.session?.user||null;connectRealtime(currentUser);buildAssets();chart('AAPL');updateOrderFields();await refreshMarket(true);connectMarketStream();marketTimer=setInterval(()=>refreshMarket(false),30000);historyTimer=setInterval(async()=>{await refreshMarket(true);if(currentUser)loadTechnicalAnalysis(state.selected)},300000);leaderboardTimer=setInterval(()=>{refreshLeaderboard();refreshCommunityPanels()},120000);ordersTimer=setInterval(refreshOrders,15000);setInterval(()=>{if(currentUser)checkPriceAlerts()},10000);setInterval(()=>{if(currentUser)loadDuels()},30000);await loadData();await loadRooms();await loadDuels()})();
 </script>
-</body></html>
+<script>
+(()=>{const picker=document.getElementById('arenaLanguage');if(!picker)return;
+const langs=['es','en','fr','pt','de','it'];let lang=localStorage.getItem('arena_language')||'es';if(!langs.includes(lang))lang='es';picker.value=lang;
+const originals=new WeakMap(),attrs=new WeakMap(),key='arena_translation_cache_v1';let cache={};try{cache=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
+const skip='SCRIPT,STYLE,NOSCRIPT,SVG,CANVAS,IFRAME';
+const skipped=n=>{const p=n.parentElement;return !p||p.closest(skip+' ,[data-no-translate="1"]')||!n.nodeValue.trim()||/^[\s\d€$%.,:+\/()#-]+$/.test(n.nodeValue.trim())};
+async function translate(t,to){const k=to+'|'+t;if(cache[k])return cache[k];const u='https://translate.googleapis.com/translate_a/single?client=gtx&sl=es&tl='+to+'&dt=t&q='+encodeURIComponent(t);const r=await fetch(u);if(!r.ok)throw Error('translation');const d=await r.json();const v=(d[0]||[]).map(x=>x[0]||'').join('');if(v)cache[k]=v;return v||t}
+async function pool(a,fn,n=4){let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<a.length){const x=a[i++];try{await fn(x)}catch{}}}))}
+function collect(){const ns=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode;if(!skipped(n)){if(!originals.has(n))originals.set(n,n.nodeValue);ns.push(n)}}
+const as=[];document.querySelectorAll('input,textarea,button,[title],[aria-label]').forEach(e=>{if(e.closest('[data-no-translate="1"]'))return;['placeholder','title','aria-label'].forEach(a=>{if(e.hasAttribute(a)){let m=attrs.get(e);if(!m){m={};attrs.set(e,m)}if(!(a in m))m[a]=e.getAttribute(a);as.push({e,a,o:m[a]})}})});return{ns,as}}
+async function apply(to){document.documentElement.lang=to;const{ns,as}=collect();if(to==='es'){ns.forEach(n=>{if(originals.has(n))n.nodeValue=originals.get(n)});as.forEach(x=>x.e.setAttribute(x.a,x.o));document.querySelectorAll('option[data-ta-original]').forEach(o=>o.textContent=o.dataset.taOriginal);return}
+await pool(ns,async n=>{const o=originals.get(n);if(o){const t=await translate(o.trim(),to);n.nodeValue=o.replace(o.trim(),t)}},4);
+await pool(as,async x=>x.e.setAttribute(x.a,await translate(x.o,to)),3);
+const opts=[...document.querySelectorAll('option')].filter(o=>o.parentElement!==picker);opts.forEach(o=>{if(!o.dataset.taOriginal)o.dataset.taOriginal=o.textContent});await pool(opts,async o=>o.textContent=await translate(o.dataset.taOriginal,to),3);
+try{localStorage.setItem(key,JSON.stringify(cache))}catch{}}
+picker.addEventListener('change',()=>{lang=picker.value;localStorage.setItem('arena_language',lang);apply(lang)});
+let timer;new MutationObserver(()=>{if(lang==='es')return;clearTimeout(timer);timer=setTimeout(()=>apply(lang),350)}).observe(document.body,{childList:true,subtree:true});
+if(lang!=='es')setTimeout(()=>apply(lang),900);
+})();
+</script></body></html>
