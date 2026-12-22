@@ -721,10 +721,10 @@ async function loadPrivateTournaments(){
  const el=document.getElementById('tournamentList');if(!el||!state.isPremium||!currentUser)return;
  const {data:ts,error}=await db.from('private_tournaments').select('id,owner_id,name,invite_code,created_at,starts_at,ends_at,duration_days,objective').order('created_at',{ascending:false});
  if(error){el.textContent='No se pudieron cargar los retos: '+error.message;return}
- const ids=(ts||[]).map(t=>t.id);if(!ids.length){el.textContent='Todavía no participas en retos privados.';return}
- const {data:members,error:me}=await db.from('private_tournament_members').select('tournament_id,user_id,username,joined_at').in('tournament_id',ids);
- if(me){el.textContent='No se pudieron cargar los participantes: '+me.message;return}
- el.innerHTML=(ts||[]).map(t=>{const ms=(members||[]).filter(m=>m.tournament_id===t.id),ended=t.ends_at&&new Date(t.ends_at)<new Date();return '<div class="premium-entry"><b>🏆 '+esc(t.name)+'</b><div class="hint">'+(ended?'Finalizado':'En curso / próximo')+' · '+Number(t.duration_days||7)+' días · '+ms.length+' participantes</div><div class="hint">Código: <b>'+esc(t.invite_code)+'</b> <button data-copy-challenge="'+esc(t.invite_code)+'">Copiar</button></div><div class="hint">Participantes: '+ms.map(m=>esc(m.username||'Trader')).join(', ')+'</div><div class="hint">Objetivo: patrimonio competitivo · Sin efectos en ranking global</div></div>'}).join('');
+ if(!(ts||[]).length){el.textContent='Todavía no participas en retos privados.';return}
+ const [memberships,lb]=await Promise.all([Promise.all(ts.map(t=>db.rpc('list_private_tournament_members',{p_tournament_id:t.id}))),db.rpc('get_leaderboard')]);
+ const leaderboard=lb.data||[];
+ el.innerHTML=(ts||[]).map((t,i)=>{const ms=memberships[i]?.data||[],ended=t.ends_at&&new Date(t.ends_at)<new Date(),scores=ms.map(m=>({name:m.username||'Trader',worth:Number(leaderboard.find(x=>String(x.username).toLowerCase()===String(m.username).toLowerCase())?.net_worth)||0})).sort((a,b)=>b.worth-a.worth);return '<div class="premium-entry"><b>🏆 '+esc(t.name)+'</b><div class="hint">'+(ended?'Finalizado':new Date(t.starts_at)>new Date()?'Próximo':'En curso')+' · '+Number(t.duration_days||7)+' días · '+ms.length+' participantes</div><div class="hint">Código: <b>'+esc(t.invite_code)+'</b> <button data-copy-challenge="'+esc(t.invite_code)+'">Copiar</button></div><div class="hint">Clasificación privada por patrimonio competitivo:</div>'+scores.map((m,j)=>'<div class="premium-metric"><span>'+(j+1)+'. '+esc(m.name)+'</span><b>'+fmt(m.worth)+'</b></div>').join('')+'<div class="hint">La tabla usa el patrimonio competitivo actual como referencia; no altera el ranking global ni crea premios automáticos.</div></div>'}).join('');
  el.querySelectorAll('[data-copy-challenge]').forEach(b=>b.onclick=()=>navigator.clipboard?.writeText(b.dataset.copyChallenge).then(()=>toast('Código copiado')).catch(()=>toast('Código: '+b.dataset.copyChallenge)));
 }
 async function createPrivateTournament(){
@@ -774,9 +774,9 @@ async function addPremiumPriceTarget(){
  document.getElementById('priceTargetValue').value='';await loadPremiumPriceTargets();toast('Objetivo de precio guardado.');
 }
 async function checkPremiumPriceTargets(){
- if(!currentUser||!state.isPremium)return;const {data}=await db.from('premium_price_targets').select('*').eq('user_id',currentUser.id).eq('active',true);
- for(const t of data||[]){const price=Number(marketQuotes[t.symbol]?.price_eur);if(price>0&&(t.direction==='above'?price>=Number(t.target_price):price<=Number(t.target_price))){const {error}=await db.from('premium_price_targets').update({active:false,triggered_at:new Date().toISOString()}).eq('id',t.id).eq('user_id',currentUser.id).eq('active',true);if(!error)toast('🎯 '+t.symbol+' alcanzó el objetivo '+fmt(t.target_price));}}
- await loadPremiumPriceTargets();
+ if(!currentUser||!state.isPremium)return;const {data}=await db.from('premium_price_targets').select('*').eq('user_id',currentUser.id).eq('active',true);let changed=false;
+ for(const t of data||[]){const price=Number(marketQuotes[t.symbol]?.price_eur);if(price>0&&(t.direction==='above'?price>=Number(t.target_price):price<=Number(t.target_price))){const {error}=await db.from('premium_price_targets').update({active:false,triggered_at:new Date().toISOString()}).eq('id',t.id).eq('user_id',currentUser.id).eq('active',true);if(!error){changed=true;toast('🎯 '+t.symbol+' alcanzó el objetivo '+fmt(t.target_price));}}}
+ if(changed)await loadPremiumPriceTargets();
 }
 async function downloadUserBackup(){
  if(!premiumGate())return;const out=document.getElementById('backupExportResults');out.textContent='Preparando copia privada…';
