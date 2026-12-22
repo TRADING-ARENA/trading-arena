@@ -107,7 +107,7 @@ const assets=[
 const fmt=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(Number(n)||0);
 const num=n=>new Intl.NumberFormat('es-ES',{maximumFractionDigits:8}).format(Number(n)||0);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const blank=()=>({cash:1000,excludedBonus:0,positions:{},history:[],user:'',selected:'AAPL'});
+const blank=()=>({cash:1000,excludedBonus:0,positions:{},history:[],user:'',selected:'AAPL',favorites:[],snapshots:[]});
 let state=blank(),currentUser=null,lastRoomCode='',marketQuotes={},marketUpdatedAt=null,marketTimer=null;
 const MARKET_FN=SUPABASE_URL+'/functions/v1/market-data';
 function asset(s){return assets.find(a=>a.s===s)||{s,n:s,t:'stock',tv:'NASDAQ:AAPL'}}
@@ -137,18 +137,30 @@ function render(){
  updateSellPanel();
 }
 async function loadData(){
- if(!currentUser){state=blank();render();renderLeaderboard([]);return}
- const [pr,po,tr,lb]=await Promise.all([
-  db.from('profiles').select('username,cash_balance,excluded_bonus').eq('id',currentUser.id).single(), 
+ if(!currentUser){state=blank();render();renderLeaderboard([]);renderWatchlist();renderHistoryChart();renderWeeklyRank([]);renderPublicTraders([]);return}
+ const award=await db.rpc('finalize_previous_week');
+ const [pr,po,tr,lb,fav]=await Promise.all([
+  db.from('profiles').select('username,cash_balance,excluded_bonus').eq('id',currentUser.id).single(),
   db.from('positions').select('symbol,asset_type,quantity,average_price').eq('user_id',currentUser.id),
-  db.from('trades').select('symbol,side,total,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(30),
-  db.rpc('get_leaderboard')
+  db.from('trades').select('symbol,side,total,quantity,price,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(100),
+  db.rpc('get_leaderboard'),
+  db.from('watchlist').select('symbol').eq('user_id',currentUser.id)
  ]);
  if(pr.error){toast('No se pudo cargar el perfil: '+pr.error.message);return}
  state.user=pr.data.username;state.cash=Number(pr.data.cash_balance);state.excludedBonus=Number(pr.data.excluded_bonus)||0;state.positions={};
  (po.data||[]).forEach(p=>state.positions[p.symbol]={qty:Number(p.quantity),avg:Number(p.average_price)});
- state.history=(tr.data||[]).map(t=>({symbol:t.symbol,side:t.side,total:Number(t.total)}));
- render();renderLeaderboard(lb.data||[]);
+ state.history=(tr.data||[]).map(t=>({symbol:t.symbol,side:t.side,total:Number(t.total),quantity:Number(t.quantity),price:Number(t.price),created_at:t.created_at}));
+ state.favorites=(fav.data||[]).map(x=>x.symbol);
+ render();renderLeaderboard(lb.data||[]);renderWatchlist();renderFullHistory();
+ const awardRow=award.data?.[0];if(awardRow)document.getElementById('lastAward').textContent='Ganador de la semana anterior: '+awardRow.winner_username+' · +'+fmt(awardRow.prize)+' virtuales.';
+ const equity=Number(state.cash)+totalMarketValue()-state.excludedBonus;
+ await db.rpc('record_portfolio_snapshot',{p_equity:Math.max(0,equity)});
+ const [sn,wr,pt]=await Promise.all([
+  db.from('portfolio_snapshots').select('captured_at,equity').eq('user_id',currentUser.id).order('captured_at',{ascending:true}).limit(2000),
+  db.rpc('get_weekly_leaderboard'),
+  db.rpc('get_public_traders')
+ ]);
+ state.snapshots=sn.data||[];renderHistoryChart();renderWeeklyRank(wr.data||[]);renderPublicTraders(pt.data||[]);
 }
 function renderLeaderboard(rows){
  const body=document.querySelector('#rankValue')?.closest('tbody');
