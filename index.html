@@ -58,6 +58,40 @@ input:focus,select:focus{border-color:#d45cff;box-shadow:0 0 0 2px #c026ff20}
 #clasificacion .league{border-color:#8a6427;background:linear-gradient(120deg,#241a0b,#160d25)}
 @media(max-width:560px){.arena-strip{padding:13px 15px}.arena-strip strong{font-size:15px}.arena-emblem{font-size:27px}.brand{font-size:15px}.subbrand{font-size:8px;letter-spacing:1px}}
 
+
+/* GAMER ARENA — contraste y jerarquía visual reforzados */
+:root{color-scheme:dark}
+body{background-color:#07030f;background-image:radial-gradient(ellipse at 50% -18%,#7020a5 0,transparent 42%),radial-gradient(ellipse at 100% 42%,#32106b55 0,transparent 35%),linear-gradient(160deg,#080411 0%,#10071c 48%,#06040d 100%)}
+.top{border-bottom:1px solid #a43be0;box-shadow:0 3px 30px #a020ff30}
+.brandcrown{font-size:35px;filter:drop-shadow(0 0 9px #ffd34e)}
+.brand{font-size:20px;text-shadow:0 0 18px #d946ef55}
+.quicknav{padding:11px 12px;gap:8px}
+.quicknav a{padding:9px 13px;font-size:11px;text-transform:uppercase;letter-spacing:.35px}
+.arena-strip{min-height:118px;padding:24px 28px;border:1px solid #bd50f5;background:linear-gradient(105deg,#310d50 0%,#64158a 36%,#211044 72%,#10091e 100%);box-shadow:inset 0 0 38px #ec4bff26,0 0 28px #a020ff3b,0 12px 30px #0008}
+.arena-kicker{color:#ffe27a;font-size:10px;text-shadow:0 0 12px #ffd34e88}
+.arena-strip strong{font-size:clamp(18px,2.4vw,27px);letter-spacing:.4px;text-shadow:0 2px 15px #e879ff66}
+.arena-strip small{font-size:12px;color:#ead8ff}
+.arena-emblem{font-size:47px;color:#ffe27a;text-shadow:0 0 24px #ffd34ecc}
+.arena-emblem span{font-size:10px;color:#fff0b0}
+.heading{padding:4px 0 9px}
+.heading h1{font-size:clamp(25px,3vw,34px);text-shadow:0 0 22px #b33ce833}
+.grid{gap:15px}
+.panel{border-color:#54217b;background:linear-gradient(145deg,#211033 0%,#130a21 62%,#0d0718 100%);box-shadow:inset 0 1px 0 #ffffff12,0 9px 28px #0007}
+.panel:hover{border-color:#d34cff;box-shadow:inset 0 1px 0 #ffffff18,0 0 0 1px #b52be633,0 12px 32px #0009}
+.metric{min-height:120px}
+.metric .label{font-size:10px;letter-spacing:1.35px;color:#d4b8f1}
+.metric .value{font-size:clamp(22px,2.3vw,30px);text-shadow:0 0 20px #c026ff35}
+.metric:nth-child(1){background:linear-gradient(135deg,#3b1b50,#170c27);border-color:#c08a36}
+.metric:nth-child(1) .label{color:#ffe5a0}
+.metric:nth-child(1) .value{color:#ffe7a1;text-shadow:0 0 18px #ffd34e55}
+.main{gap:16px}
+.chartwrap{border:1px solid #61278b;box-shadow:inset 0 0 22px #a020ff12}
+button.primary{background:linear-gradient(110deg,#c026d3,#7c3aed 58%,#5b21b6);border:1px solid #f0abfc;box-shadow:0 0 18px #c026d366}
+button.primary:hover{box-shadow:0 0 24px #e879f9aa;transform:translateY(-1px)}
+.sectionhead h2{letter-spacing:.35px}
+.table th{text-transform:uppercase;letter-spacing:.65px;font-size:10px}
+@media(max-width:560px){.arena-strip{min-height:100px;padding:16px}.arena-strip strong{font-size:16px}.arena-emblem{font-size:34px}.metric{min-height:105px}}
+
 </style>
 </head>
 <body>
@@ -69,7 +103,7 @@ input:focus,select:focus{border-color:#d45cff;box-shadow:0 0 0 2px #c026ff20}
  <nav class="quicknav" aria-label="Acceso rápido a secciones">
   <a href="#inicio">Inicio</a><a href="#grafico">Gráfico</a><a href="#operar">Comprar / vender</a><a href="#posiciones">Posiciones</a><a href="#operaciones">Operaciones</a><a href="#venta">Venta de acciones</a><a href="#ordenes">Órdenes</a><a href="#clasificacion">Clasificación</a><a href="#salas">Salas</a><a href="#estadisticas">Estadísticas</a><a href="#favoritos">Favoritos</a><a href="#movimientos">Movimientos</a><a href="#evolucion">Evolución</a><a href="#distribucion">Cartera</a><a href="#semanal">Liga semanal</a><a href="#comunidad">Comunidad</a><a href="#alertas">Alertas</a><a href="#chat">Chat</a><a href="#noticias">Noticias</a><a href="#calendario">Calendario</a><a href="#historial">Historial completo</a>
  </nav>
- <div class="arena-strip"><div><span class="arena-kicker">TRADING ARENA · LIVE</span><strong>La competición empieza aquí</strong><small>Analiza el mercado · Opera · Sube en la clasificación</small></div><div class="arena-emblem">♛<span>ARENA</span></div></div>
+ <div class="arena-strip"><div><span class="arena-kicker">✦ MODO GAMER ARENA · TEMPORADA LIVE ✦</span><strong>DOMINA EL MERCADO. CONQUISTA EL RANKING.</strong><small>Analiza · Opera · Gana XP · Sube de división</small></div><div class="arena-emblem">♛<span>CHAMPION</span></div></div>
  <div class="heading"><div><div class="eyebrow">PANEL DE CONTROL</div><h1>Tu cartera de inversión</h1><div class="muted" style="margin-top:5px;font-size:12px">Compite, invierte y aprende. Sin dinero real.</div></div><button id="resetBtn">↻ Reiniciar simulación</button></div>
  <div class="grid">
   <div class="panel metric"><div class="label">PATRIMONIO TOTAL</div><div class="value" id="equity">1.000,00 €</div><small id="equitySub">Capital inicial</small></div>
