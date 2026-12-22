@@ -311,10 +311,10 @@ function render(){
  document.getElementById('equity').textContent=fmt(equity);
  document.querySelector('#equity').parentElement.querySelector('.label').textContent='PATRIMONIO TOTAL';
  document.getElementById('rankValue').textContent=fmt(equity);
- const r=(equity/1000-1)*100,livePnl=equity-1000,re=document.getElementById('return');
+ const initialCapital=1000,performanceEquity=Math.max(0,equity),r=((performanceEquity-initialCapital)/initialCapital)*100,livePnl=performanceEquity-initialCapital,re=document.getElementById('return');
  re.textContent=(r>=0?'+':'')+r.toFixed(2).replace('.',',')+' %';
  re.className='value '+(r>=0?'positive':'negative');
- document.getElementById('pnl').textContent=(livePnl>0?'+':'')+fmt(livePnl)+' desde el inicio · no se reinicia';
+ document.getElementById('pnl').textContent=(livePnl>0?'+':'')+fmt(livePnl)+' frente a los 1.000 € iniciales · patrimonio total';
  renderProfileAvatar();
  document.getElementById('loginBtn').textContent=state.user||'Iniciar sesión';
  const rows=Object.entries(state.positions).filter(([s,p])=>Number(p.qty)>1e-10);
@@ -583,7 +583,7 @@ async function authAction(mode){
  let result;
  if(mode==='signup'){
   if(username.length<3)return toast('El nombre debe tener al menos 3 caracteres.');
-  result=await db.auth.signUp({email,password,options:{data:{username},emailRedirectTo:window.location.origin+window.location.pathname}});
+  result=await db.auth.signUp({email,password,options:{data:{username},emailRedirectTo:'https://trading-arena.github.io/trading-arena/'}});
  }else result=await db.auth.signInWithPassword({email,password});
  if(result.error)return toast(result.error.message);
  if(mode==='signup'&&!result.data.session){toast('Cuenta creada. Revisa tu correo para confirmar el registro.');return}
@@ -594,7 +594,7 @@ async function googleSignIn(){
  try{
   if(!db?.auth?.signInWithOAuth)throw new Error('El servicio de autenticación no se ha cargado. Recarga la página.');
   toast('Conectando con Google…');
-  const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});
+  const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:'https://trading-arena.github.io/trading-arena/'}});
   if(error)throw error;
  }catch(e){console.error('googleSignIn failed',e);const m=String(e.message||e);if(/provider.*(not enabled|disabled)|unsupported provider/i.test(m))toast('Google no está habilitado en Supabase. Revisa Authentication → Providers → Google.');else toast('No se pudo conectar con Google: '+m)}
 }
