@@ -108,7 +108,8 @@ function render(){
  document.getElementById('equity').textContent=fmt(equity);
  document.querySelector('#equity').parentElement.querySelector('.label').textContent='PATRIMONIO TOTAL';
  document.getElementById('rankValue').textContent=fmt(equity);
- const performanceEquity=equity-Number(state.excludedBonus||0);\n const r=(performanceEquity-1000)/1000*100,re=document.getElementById('return');
+ const performanceEquity=equity-Number(state.excludedBonus||0);
+ const r=(performanceEquity-1000)/1000*100,re=document.getElementById('return');
  re.textContent=(r>=0?'+':'')+r.toFixed(2).replace('.',',')+' %';
  re.className='value '+(r>=0?'positive':'negative');
  document.getElementById('pnl').textContent=fmt(performanceEquity-1000)+' frente al inicio';
