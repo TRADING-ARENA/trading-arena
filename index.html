@@ -18,7 +18,7 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
 .modalback{position:fixed;inset:0;background:#030711c9;display:none;place-items:center;z-index:10;padding:18px}.modal{width:min(420px,100%);background:#121d2e;border:1px solid var(--line);border-radius:16px;padding:23px}.modal h2{margin:0 0 7px}.modal p{color:var(--muted);font-size:12px;line-height:1.5}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1b2b40;border:1px solid #3c587d;padding:11px 17px;border-radius:10px;display:none;z-index:20}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.main{grid-template-columns:1fr}.bottomgrid{grid-template-columns:1fr}.chartwrap{height:380px}}
 @media(max-width:560px){.shell{padding:15px}.top{padding:0 15px}.heading{align-items:start;gap:10px;flex-direction:column}.grid{gap:8px}.panel{padding:13px}.metric .value{font-size:20px}.chartwrap{height:330px}.topright .live{display:none}.table{font-size:10px}.table th,.table td{padding:9px 5px}}
-.watchbtn{padding:5px 8px;font-size:10px;margin-left:4px}.watchbtn.on{color:#ffd166;border-color:#8b7134}.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.chartline{width:100%;height:210px;display:block;background:#0b1220;border-radius:9px}.pill{display:inline-block;padding:4px 8px;border:1px solid var(--line);border-radius:20px;font-size:10px;color:var(--muted)}.alloc{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.donut{width:145px;height:145px;border-radius:50%;position:relative;flex:none}.donut:after{content:'';position:absolute;inset:30px;background:#111a29;border-radius:50%}.alloc-list{display:grid;gap:7px;flex:1;min-width:140px}.alloc-item{display:flex;justify-content:space-between;font-size:11px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}@media(max-width:700px){.mini-grid{grid-template-columns:1fr}}</style>
+.watchbtn{padding:5px 8px;font-size:10px;margin-left:4px}.watchbtn.on{color:#ffd166;border-color:#8b7134}.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.chartline{width:100%;height:210px;display:block;background:#0b1220;border-radius:9px}.pill{display:inline-block;padding:4px 8px;border:1px solid var(--line);border-radius:20px;font-size:10px;color:var(--muted)}.alloc{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.donut{width:145px;height:145px;border-radius:50%;position:relative;flex:none}.donut:after{content:'';position:absolute;inset:30px;background:#111a29;border-radius:50%}.alloc-list{display:grid;gap:7px;flex:1;min-width:140px}.alloc-item{display:flex;justify-content:space-between;font-size:11px}.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.statbox{background:#0b1524;border:1px solid var(--line);border-radius:9px;padding:12px}.statbox b{display:block;font-size:18px;margin-top:5px}.indicatorgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.indicator{background:#0b1524;border:1px solid var(--line);border-radius:9px;padding:10px}.indicator b{display:block;font-size:16px;margin-top:4px}.followbtn{padding:5px 8px;font-size:10px}.league{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px;background:#0b1524}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}@media(max-width:700px){.mini-grid{grid-template-columns:1fr}.statgrid{grid-template-columns:repeat(2,1fr)}.indicatorgrid{grid-template-columns:1fr 1fr}}</style>
 </head>
 <body>
 <header class="top">
@@ -38,6 +38,7 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
    <div class="charthead"><div><div class="eyebrow">MERCADO SELECCIONADO</div><div class="symbol" id="selectedName">Apple · AAPL</div></div><select id="marketFilter" style="width:auto"><option value="all">Todos los mercados</option><option value="stock">Acciones</option><option value="crypto">Criptomonedas</option></select></div>
    <div class="chartwrap" id="chart"><div style="padding:25px;color:#91a0b7">Cargando gráfico de mercado…</div></div>
    <div class="symbolrow" id="symbols"></div>
+   <div class="panel" style="margin-top:12px;padding:13px;background:#0b1524"><div class="sectionhead"><h2 style="font-size:13px">📊 Análisis técnico</h2><span class="pill">RSI · MACD</span></div><div class="indicatorgrid" id="technicalIndicators"><div class="indicator"><span class="hint">RSI (14)</span><b>Calculando…</b></div><div class="indicator"><span class="hint">MACD (12,26)</span><b>Calculando…</b></div><div class="indicator"><span class="hint">Señal</span><b>Calculando…</b></div></div><div class="hint" id="technicalNote" style="margin-top:8px">Indicadores calculados con el histórico disponible del simulador; pueden no coincidir con TradingView.</div></div>
    <div class="hint" style="margin-top:10px">Gráficos proporcionados por TradingView. Las cotizaciones pueden tener retraso según el mercado y el proveedor.</div>
   </section>
   <aside class="panel">
@@ -85,11 +86,12 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
  </div>
  <div class="bottomgrid section"><section class="panel"><div class="sectionhead"><h2>⏳ Órdenes pendientes</h2><span class="pill">Ejecución automática</span></div><div style="overflow-x:auto"><table class="table"><thead><tr><th>ACTIVO</th><th>TIPO</th><th>CANTIDAD</th><th>PRECIO ACTIVACIÓN</th><th>CADUCA</th><th></th></tr></thead><tbody id="pendingOrders"><tr><td class="empty" colspan="6">Inicia sesión para ver tus órdenes.</td></tr></tbody></table></div></section><section class="panel"><div class="sectionhead"><h2>🧾 Historial de órdenes</h2><span class="pill">Últimas 100</span></div><div style="overflow-x:auto"><table class="table"><thead><tr><th>FECHA</th><th>ACTIVO</th><th>ORDEN</th><th>CANTIDAD</th><th>PRECIO</th><th>ESTADO</th></tr></thead><tbody id="orderHistory"><tr><td class="empty" colspan="6">Inicia sesión para ver tu historial.</td></tr></tbody></table></div></section></div>
  <div class="bottomgrid section">
-  <section class="panel"><div class="sectionhead"><h2>🏆 Clasificación</h2><span class="muted" style="font-size:11px">Efectivo + valor actual de la cartera</span></div><table class="table"><thead><tr><th>#</th><th>JUGADOR</th><th>PATRIMONIO</th></tr></thead><tbody><tr><td>1</td><td>Tu cuenta</td><td id="rankValue">1.000,00 €</td></tr><tr><td>—</td><td class="muted">Invita amigos para competir</td><td>—</td></tr></tbody></table></section>
+  <section class="panel"><div class="sectionhead"><h2>🏆 Clasificación</h2><span class="muted" style="font-size:11px">Efectivo + valor actual de la cartera</span></div><table class="table"><thead><tr><th>#</th><th>JUGADOR</th><th>PATRIMONIO</th></tr></thead><tbody><tr><td>1</td><td>Tu cuenta</td><td id="rankValue">1.000,00 €</td></tr><tr><td>—</td><td class="muted">Invita amigos para competir</td><td>—</td></tr></tbody></table><div class="league" id="leagueStatus"><b>Tu liga</b><div class="hint">Inicia sesión para calcular tu división.</div></div></section>
   <section class="panel"><div class="sectionhead"><h2>👥 Jugar con amigos</h2></div><p class="muted" style="font-size:12px;line-height:1.6">Compite con otros jugadores. Tus salas solo son visibles para sus participantes.</p><div class="field"><label>CÓDIGO DE SALA</label><input id="roomName" placeholder="Nombre de la sala" maxlength="40"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button id="createRoomBtn">Crear sala</button><button id="copyRoom">Copiar último código</button></div><div class="field"><label>UNIRSE CON CÓDIGO</label><input id="joinCode" maxlength="8" placeholder="8 caracteres"></div><button id="joinRoomBtn" style="width:100%">Unirse a sala</button><div id="roomStatus" class="hint" style="margin-top:10px">Inicia sesión para ver tus salas.</div></section>
  </div>
 
  <div class="section mini-grid">
+  <section class="panel"><div class="sectionhead"><h2>📈 Estadísticas personales</h2><span class="pill">Tu rendimiento</span></div><div class="statgrid" id="personalStats"><div class="statbox"><span class="hint">Operaciones</span><b>—</b></div><div class="statbox"><span class="hint">Volumen operado</span><b>—</b></div><div class="statbox"><span class="hint">Activos en cartera</span><b>—</b></div><div class="statbox"><span class="hint">Mejor posición</span><b>—</b></div></div><div class="hint" id="statsNote" style="margin-top:9px">Inicia sesión para ver tus estadísticas.</div></section>
   <section class="panel"><div class="sectionhead"><h2>⭐ Mis favoritos</h2><span class="pill">Guarda activos con ☆</span></div><div id="watchlist" class="symbolrow"><span class="muted">Inicia sesión para guardar favoritos.</span></div></section>
   <section class="panel"><div class="sectionhead"><h2>🔥 Mayores movimientos · 24 h</h2><span class="pill">Variación observada</span></div><table class="table"><thead><tr><th>ACTIVO</th><th>PRECIO</th><th>24 H</th></tr></thead><tbody id="movers"><tr><td class="empty" colspan="3">Recopilando cotizaciones.</td></tr></tbody></table></section>
  </div>
@@ -118,7 +120,7 @@ const assets=[
 const fmt=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(Number(n)||0);
 const num=n=>new Intl.NumberFormat('es-ES',{maximumFractionDigits:8}).format(Number(n)||0);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const blank=()=>({cash:1000,excludedBonus:0,positions:{},history:[],user:'',selected:'AAPL',favorites:[],snapshots:[],pendingOrders:[],orderHistory:[]});
+const blank=()=>({cash:1000,excludedBonus:0,positions:{},history:[],user:'',selected:'AAPL',favorites:[],snapshots:[],pendingOrders:[],orderHistory:[],following:[]});
 let state=blank(),currentUser=null,lastRoomCode='',marketQuotes={},marketUpdatedAt=null,marketTimer=null;
 const MARKET_FN=SUPABASE_URL+'/functions/v1/market-data';
 function asset(s){return assets.find(a=>a.s===s)||{s,n:s,t:'stock',tv:'NASDAQ:AAPL'}}
@@ -163,16 +165,17 @@ async function loadData(){
  (po.data||[]).forEach(p=>state.positions[p.symbol]={qty:Number(p.quantity),avg:Number(p.average_price)});
  state.history=(tr.data||[]).map(t=>({symbol:t.symbol,side:t.side,total:Number(t.total),quantity:Number(t.quantity),price:Number(t.price),created_at:t.created_at}));
  state.favorites=(fav.data||[]).map(x=>x.symbol);state.orderHistory=orders.data||[];state.pendingOrders=state.orderHistory.filter(o=>o.status==='pending');
- render();renderLeaderboard(lb.data||[]);renderWatchlist();renderFullHistory();renderPendingOrders(state.pendingOrders);renderOrderHistory(state.orderHistory);
+ render();renderLeaderboard(lb.data||[]);renderPersonalStats();renderWatchlist();renderFullHistory();renderPendingOrders(state.pendingOrders);renderOrderHistory(state.orderHistory);
  const awardRow=award.data?.[0];if(awardRow)document.getElementById('lastAward').textContent='Ganador de la semana anterior: '+awardRow.winner_username+' · +'+fmt(awardRow.prize)+' virtuales.';
  const equity=Number(state.cash)+totalMarketValue()-state.excludedBonus;
  await db.rpc('record_portfolio_snapshot',{p_equity:Math.max(0,equity)});
  const [sn,wr,pt]=await Promise.all([
   db.from('portfolio_snapshots').select('captured_at,equity').eq('user_id',currentUser.id).order('captured_at',{ascending:true}).limit(2000),
   db.rpc('get_weekly_leaderboard'),
-  db.rpc('get_public_traders')
+  db.rpc('get_public_traders'),
+  db.from('trader_follows').select('follower_id,followed_username')
  ]);
- state.snapshots=sn.data||[];renderHistoryChart();renderWeeklyRank(wr.data||[]);renderPublicTraders(pt.data||[]);
+ state.snapshots=sn.data||[];window.publicTraderRows=pt.data||[];state.following=(fo.data||[]).filter(x=>x.follower_id===currentUser.id).map(x=>x.followed_username);renderHistoryChart();renderWeeklyRank(wr.data||[]);renderPublicTraders(pt.data||[],fo.data||[]);renderPersonalStats();
 }
 
 function renderAllocation(){
@@ -205,6 +208,21 @@ function renderHistoryChart(){
  const path=coords.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
  el.innerHTML='<svg class="chartline" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><path d="'+path+'" fill="none" stroke="#21c58e" stroke-width="3" vector-effect="non-scaling-stroke"/><text x="12" y="17" fill="#91a0b7" font-size="10">'+fmt(max)+'</text><text x="12" y="'+(h-5)+'" fill="#91a0b7" font-size="10">'+fmt(min)+'</text></svg><div class="hint">'+points.length+' muestras · inicio '+new Date(points[0].captured_at).toLocaleString('es-ES')+' · último '+fmt(vals[vals.length-1])+'</div>';
 }
+
+function ema(values,period){if(values.length<period)return null;const k=2/(period+1);let v=values.slice(0,period).reduce((a,b)=>a+b,0)/period;for(let i=period;i<values.length;i++)v=values[i]*k+v*(1-k);return v}
+async function loadTechnicalAnalysis(symbol){
+ const el=document.getElementById('technicalIndicators'),note=document.getElementById('technicalNote');if(!el)return;const {data,error}=await db.from('market_price_history').select('price_eur,captured_at').eq('symbol',symbol).order('captured_at',{ascending:false}).limit(120);
+ if(error||!data||data.length<27){el.innerHTML='<div class="indicator"><span class="hint">RSI (14)</span><b>—</b></div><div class="indicator"><span class="hint">MACD (12,26)</span><b>—</b></div><div class="indicator"><span class="hint">Señal</span><b>Histórico insuficiente</b></div>';note.textContent='Se necesitan al menos 27 cotizaciones guardadas para calcular RSI y MACD.';return}
+ const vals=data.slice().reverse().map(x=>Number(x.price_eur)),changes=vals.slice(1).map((v,i)=>v-vals[i]);let gains=0,losses=0;changes.slice(-14).forEach(x=>{if(x>0)gains+=x;else losses-=x});const avgGain=gains/14,avgLoss=losses/14,rsi=avgLoss===0?100:100-(100/(1+avgGain/avgLoss)),fast=ema(vals,12),slow=ema(vals,26),macd=fast-slow,series=[];
+ for(let i=26;i<=vals.length;i++){const f=ema(vals.slice(0,i),12),s=ema(vals.slice(0,i),26);if(f!==null&&s!==null)series.push(f-s)}
+ const signal=ema(series,9),hist=signal===null?null:macd-signal,label=rsi>=70?'Sobrecompra':rsi<=30?'Sobreventa':'Neutral';
+ el.innerHTML='<div class="indicator"><span class="hint">RSI (14)</span><b>'+rsi.toFixed(1)+'/100</b><small class="hint">'+label+'</small></div><div class="indicator"><span class="hint">MACD (12,26)</span><b>'+macd.toFixed(5)+'</b><small class="hint">'+(macd>=0?'Sobre cero':'Bajo cero')+'</small></div><div class="indicator"><span class="hint">Señal MACD</span><b>'+(signal===null?'—':signal.toFixed(5))+'</b><small class="hint">'+(hist===null?'Sin señal':hist>0?'Impulso alcista':'Impulso bajista')+'</small></div>';note.textContent='Calculado con '+vals.length+' muestras históricas de '+symbol+'. Indicadores orientativos, no señales garantizadas.';
+}
+function renderPersonalStats(){
+ const el=document.getElementById('personalStats');if(!el)return;const trades=state.history||[],buys=trades.filter(x=>x.side==='buy'),sells=trades.filter(x=>x.side==='sell'),volume=trades.reduce((a,x)=>a+Number(x.total||0),0),holdings=Object.entries(state.positions).filter(([s,p])=>Number(p.qty)>0).map(([s,p])=>({symbol:s,pnl:(Number(marketQuotes[s]?.price_eur)||Number(p.avg))-Number(p.avg)})).sort((a,b)=>b.pnl-a.pnl),best=holdings[0],equity=Number(state.cash)+totalMarketValue()-Number(state.excludedBonus||0),ret=(equity-1000)/1000*100;
+ el.innerHTML='<div class="statbox"><span class="hint">Operaciones</span><b>'+trades.length+'</b><small class="hint">'+buys.length+' compras · '+sells.length+' ventas</small></div><div class="statbox"><span class="hint">Volumen operado</span><b>'+fmt(volume)+'</b><small class="hint">Últimas '+trades.length+' operaciones</small></div><div class="statbox"><span class="hint">Activos en cartera</span><b>'+holdings.length+'</b><small class="hint">Posiciones abiertas</small></div><div class="statbox"><span class="hint">Mejor posición</span><b>'+(best?esc(best.symbol):'—')+'</b><small class="hint">'+(best?fmt(best.pnl)+' por unidad':'Sin posiciones')+'</small></div>';document.getElementById('statsNote').textContent='Rentabilidad total: '+(ret>=0?'+':'')+ret.toFixed(2).replace('.',',')+' % · Datos de las últimas 100 operaciones.';
+}
+
 function renderFullHistory(){
  const el=document.getElementById('fullHistory');if(!el)return;
  el.innerHTML=state.history.length?state.history.map(h=>'<tr><td>'+new Date(h.created_at).toLocaleString('es-ES')+'</td><td class="'+(h.side==='buy'?'positive':'negative')+'">'+(h.side==='buy'?'COMPRA':'VENTA')+'</td><td>'+esc(h.symbol)+'</td><td>'+num(h.quantity)+'</td><td>'+fmt(h.price)+'</td><td>'+fmt(h.total)+'</td></tr>').join(''):'<tr><td class="empty" colspan="6">No hay operaciones todavía.</td></tr>';
@@ -238,10 +256,12 @@ function renderWeeklyRank(rows){
  const el=document.getElementById('weeklyRank');if(!el)return;
  el.innerHTML=rows.length?rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.username)+(r.username===state.user?' (tú)':'')+'</td><td class="'+(Number(r.weekly_return)>=0?'positive':'negative')+'">'+(Number(r.weekly_return)>0?'+':'')+Number(r.weekly_return).toFixed(2).replace('.',',')+' %</td></tr>').join(''):'<tr><td class="empty" colspan="3">Aún no hay suficientes registros esta semana.</td></tr>';
 }
-function renderPublicTraders(rows){
- const el=document.getElementById('publicTraders');if(!el)return;
- el.innerHTML=rows.length?rows.map(r=>'<tr><td><b>'+esc(r.username)+'</b></td><td>'+Number(r.trade_count)+'</td><td>'+Number(r.asset_count)+'</td><td>'+fmt(r.net_worth)+'</td></tr>').join(''):'<tr><td class="empty" colspan="4">Todavía no hay perfiles.</td></tr>';
+function renderPublicTraders(rows,followRows=[]){
+ const el=document.getElementById('publicTraders');if(!el)return;window.publicTraderRows=rows;const counts={};followRows.forEach(x=>{counts[x.followed_username]=(counts[x.followed_username]||0)+1});
+ el.innerHTML=rows.length?rows.map(r=>{const own=r.username===state.user,following=state.following.includes(r.username);return '<tr><td><b>'+esc(r.username)+'</b><small>'+Number(counts[r.username]||0)+' seguidores</small></td><td>'+Number(r.trade_count)+'</td><td>'+Number(r.asset_count)+'</td><td>'+fmt(r.net_worth)+'</td><td>'+(own?'<span class="hint">Tú</span>':'<button class="followbtn" data-follow="'+esc(r.username)+'">'+(following?'Siguiendo':'Seguir')+'</button>')+'</td></tr>'}).join(''):'<tr><td class="empty" colspan="5">Todavía no hay perfiles.</td></tr>';
+ el.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>toggleTraderFollow(b.dataset.follow));
 }
+async function toggleTraderFollow(username){if(!currentUser)return showModal();if(username===state.user)return;const exists=state.following.includes(username);const q=exists?db.from('trader_follows').delete().eq('follower_id',currentUser.id).eq('followed_username',username):db.from('trader_follows').insert({follower_id:currentUser.id,followed_username:username});const {error}=await q;if(error)return toast('No se pudo actualizar el seguimiento: '+error.message);state.following=exists?state.following.filter(x=>x!==username):[...state.following,username];const {data}=await db.from('trader_follows').select('follower_id,followed_username');renderPublicTraders(window.publicTraderRows||[],data||[]);toast(exists?'Has dejado de seguir a '+username:'Ahora sigues a '+username);}
 async function loadMarketMovers(){
  const el=document.getElementById('movers');if(!el)return;
  const {data,error}=await db.rpc('get_market_movers');
@@ -251,15 +271,15 @@ async function loadMarketMovers(){
 
 async function refreshLeaderboard(){if(!currentUser)return;try{const {data,error}=await db.rpc('get_leaderboard');if(!error)renderLeaderboard(data||[])}catch(e){console.warn('No se pudo actualizar la clasificación',e)}}
 function renderLeaderboard(rows){
- const body=document.querySelector('#rankValue')?.closest('tbody');
- if(!body)return;
+ const body=document.querySelector('#rankValue')?.closest('tbody');if(!body)return;
  body.innerHTML=rows.length?rows.slice(0,10).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.username)}${r.username===state.user?' (tú)':''}</td><td>${fmt(r.net_worth)}</td></tr>`).join(''):'<tr><td class="empty" colspan="3">Todavía no hay jugadores.</td></tr>';
+ const idx=rows.findIndex(r=>r.username===state.user),pct=rows.length?(idx+1)/rows.length:1,league=pct<=.10?['Diamante','💎']:pct<=.30?['Platino','🏆']:pct<=.60?['Oro','🥇']:pct<=.85?['Plata','🥈']:['Bronce','🥉'];const el=document.getElementById('leagueStatus');if(el)el.innerHTML='<b>'+league[1]+' Liga '+league[0]+'</b><div class="hint">'+(idx>=0?'Puesto '+(idx+1)+' de '+rows.length+' jugadores · división según tu posición relativa.':'Entra en la clasificación para obtener tu liga.')+'</div>';
 }
 function chart(s){
- const a=asset(s);state.selected=s;
+ const a=asset(s);state.selected=s;loadTechnicalAnalysis(s);
  document.getElementById('selectedName').textContent=a.n+' · '+a.s;
  document.getElementById('tradeAsset').value=s;
- document.getElementById('chart').innerHTML=`<iframe title="Gráfico ${esc(a.n)}" src="https://s.tradingview.com/widgetembed/?frameElementId=tradingview_${encodeURIComponent(s)}&symbol=${encodeURIComponent(a.tv)}&interval=5&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=0B1220&studies=[]&theme=dark&style=1&timezone=Europe%2FMadrid&withdateranges=1&hideideas=1&locale=es" allowtransparency="true" scrolling="no"></iframe>`;
+ document.getElementById('chart').innerHTML=`<iframe title="Gráfico ${esc(a.n)}" src="https://s.tradingview.com/widgetembed/?frameElementId=tradingview_${encodeURIComponent(s)}&symbol=${encodeURIComponent(a.tv)}&interval=5&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=0B1220&studies=RSI%40tv-basicstudies%7CMACD%40tv-basicstudies&theme=dark&style=1&timezone=Europe%2FMadrid&withdateranges=1&hideideas=1&locale=es" allowtransparency="true" scrolling="no"></iframe>`;
 }
 function buildAssets(){
  const filter=document.getElementById('marketFilter').value,list=assets.filter(a=>filter==='all'||a.t===filter);
