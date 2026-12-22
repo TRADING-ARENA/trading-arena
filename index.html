@@ -281,11 +281,26 @@ function renderLeaderboard(rows){
  body.innerHTML=rows.length?rows.slice(0,10).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.username)}${r.username===state.user?' (tú)':''}</td><td>${fmt(r.net_worth)}</td></tr>`).join(''):'<tr><td class="empty" colspan="3">Todavía no hay jugadores.</td></tr>';
  const idx=rows.findIndex(r=>r.username===state.user),pct=rows.length?(idx+1)/rows.length:1,league=pct<=.10?['Diamante','💎']:pct<=.30?['Platino','🏆']:pct<=.60?['Oro','🥇']:pct<=.85?['Plata','🥈']:['Bronce','🥉'];const el=document.getElementById('leagueStatus');if(el)el.innerHTML='<b>'+league[1]+' Liga '+league[0]+'</b><div class="hint">'+(idx>=0?'Puesto '+(idx+1)+' de '+rows.length+' jugadores · división según tu posición relativa.':'Entra en la clasificación para obtener tu liga.')+'</div>';
 }
+let liveChartSeries=[],liveChartSymbol='';
+function renderLiveChart(){
+ const el=document.getElementById('chart');if(!el)return;
+ const symbol=state.selected||'AAPL',q=marketQuotes[symbol],price=Number(q?.price_eur)||0;
+ if(symbol!==liveChartSymbol){liveChartSymbol=symbol;liveChartSeries=[]}
+ if(price>0){const last=liveChartSeries[liveChartSeries.length-1];if(!last||last.price!==price){liveChartSeries.push({time:Date.now(),price});if(liveChartSeries.length>240)liveChartSeries.shift()}}
+ if(!price){el.innerHTML='<div style="padding:25px;color:#91a0b7">Esperando cotización en directo…</div>';return}
+ const vals=liveChartSeries.map(x=>x.price),min=Math.min(...vals,price),max=Math.max(...vals,price),span=max-min||Math.max(price*.002,.01),w=900,h=330,pad=30;
+ const coords=liveChartSeries.map((x,i)=>[pad+(liveChartSeries.length<2?0:i/(liveChartSeries.length-1)*(w-pad*2)),h-pad-(x.price-min)/span*(h-pad*2)]);
+ const path=coords.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+ const first=liveChartSeries[0],last=liveChartSeries[liveChartSeries.length-1],up=last&&first?last.price>=first.price:true;
+ const stroke=up?'#21c58e':'#ff667a',time=last?new Date(last.time).toLocaleTimeString('es-ES'):'—';
+ el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px 0"><div><div style="font-size:11px;color:#91a0b7">PRECIO ACTUAL</div><b style="font-size:23px">'+fmt(price)+'</b></div><div style="text-align:right"><span style="color:#21c58e;font-size:11px">● '+(q?.source==='Binance Spot'?'BINANCE · EN DIRECTO':'SIMULACIÓN · ACTUALIZA CADA 30 S')+'</span><div style="font-size:10px;color:#91a0b7">Último dato '+time+'</div></div></div><svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" style="display:block;width:100%;height:calc(100% - 58px);min-height:230px;margin-top:8px"><path d="M'+pad+' '+(h-pad)+' H'+(w-pad)+'" stroke="#29384d" stroke-width="1" fill="none"/><path d="'+path+'" stroke="'+stroke+'" stroke-width="3" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>'+(coords.length?'<circle cx="'+coords[coords.length-1][0]+'" cy="'+coords[coords.length-1][1]+'" r="5" fill="'+stroke+'"/>':'')+'<text x="'+pad+'" y="17" fill="#91a0b7" font-size="12">'+fmt(max)+'</text><text x="'+pad+'" y="'+(h-5)+'" fill="#91a0b7" font-size="12">'+fmt(min)+'</text></svg><div style="padding:0 14px 10px;color:#91a0b7;font-size:10px">Gráfico propio sin retraso de TradingView · '+liveChartSeries.length+' actualizaciones recibidas · el histórico en pantalla empieza al abrir esta sesión.</div>';
+}
 function chart(s){
- const a=asset(s);state.selected=s;loadTechnicalAnalysis(s);
+ const a=asset(s);state.selected=s;liveChartSymbol=s;liveChartSeries=[];loadTechnicalAnalysis(s);
  document.getElementById('selectedName').textContent=a.n+' · '+a.s;
  document.getElementById('tradeAsset').value=s;
- document.getElementById('chart').innerHTML=`<iframe title="Gráfico ${esc(a.n)}" src="https://s.tradingview.com/widgetembed/?frameElementId=tradingview_${encodeURIComponent(s)}&symbol=${encodeURIComponent(a.tv)}&interval=5&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=0B1220&studies=RSI%40tv-basicstudies%7CMACD%40tv-basicstudies&theme=dark&style=1&timezone=Europe%2FMadrid&withdateranges=1&hideideas=1&locale=es" allowtransparency="true" scrolling="no"></iframe>`;
+ document.getElementById('chart').innerHTML='<div style="padding:25px;color:#91a0b7">Conectando al precio en directo…</div>';
+ renderLiveChart();
 }
 function buildAssets(){
  const filter=document.getElementById('marketFilter').value,list=assets.filter(a=>filter==='all'||a.t===filter);
@@ -324,7 +339,7 @@ function connectRealtime(user){
 }
 function scheduleLiveMarketUI(){
  if(liveUiPending)return;liveUiPending=true;
- setTimeout(()=>{marketUpdatedAt=new Date().toISOString();updateMarketUI();render();updateSellPanel();renderWatchlist();estimate();liveUiPending=false},250);
+ setTimeout(()=>{marketUpdatedAt=new Date().toISOString();updateMarketUI();render();renderLiveChart();updateSellPanel();renderWatchlist();estimate();liveUiPending=false},250);
 }
 function connectMarketStream(){
  if(marketSocket){try{marketSocket.close()}catch(e){}marketSocket=null}
@@ -345,7 +360,7 @@ function connectMarketStream(){
  }catch(e){console.warn('No se pudo abrir el flujo en directo',e);marketSocketRetry=setTimeout(connectMarketStream,7000)}
 }
 
-async function refreshMarket(recordHistory=false){try{const r=await fetch(MARKET_FN+'?history='+(recordHistory?'1':'0'),{cache:'no-store'});if(!r.ok)throw new Error('Proveedor no disponible');const d=await r.json();marketQuotes={...(d.quotes||{}),...(d.stock_quotes||{})};marketUpdatedAt=d.updated_at||new Date().toISOString();updateMarketUI();render();updateSellPanel();renderWatchlist();loadMarketMovers()}catch(e){document.getElementById('marketPrice').textContent='Cotización no disponible';document.getElementById('marketUpdated').textContent='No se ha podido actualizar. Inténtalo más tarde.'}}
+async function refreshMarket(recordHistory=false){try{const r=await fetch(MARKET_FN+'?history='+(recordHistory?'1':'0'),{cache:'no-store'});if(!r.ok)throw new Error('Proveedor no disponible');const d=await r.json();marketQuotes={...(d.quotes||{}),...(d.stock_quotes||{})};marketUpdatedAt=d.updated_at||new Date().toISOString();updateMarketUI();render();renderLiveChart();updateSellPanel();renderWatchlist();loadMarketMovers()}catch(e){document.getElementById('marketPrice').textContent='Cotización no disponible';document.getElementById('marketUpdated').textContent='No se ha podido actualizar. Inténtalo más tarde.'}}
 function updateOrderFields(){
  const pending=document.getElementById('orderType').value!=='market';
  document.getElementById('triggerPriceField').style.display=pending?'block':'none';
