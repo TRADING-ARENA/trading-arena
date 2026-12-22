@@ -719,19 +719,18 @@ function updatePremiumUI(){const premium=!!state.isPremium;const badge=document.
 
 async function loadPrivateTournaments(){
  const el=document.getElementById('tournamentList');if(!el||!state.isPremium||!currentUser)return;
- const {data:ts,error}=await db.from('private_tournaments').select('id,owner_id,name,invite_code,created_at,starts_at,ends_at,duration_days,objective').order('created_at',{ascending:false});
+ const {data:ts,error}=await db.from('private_tournaments').select('id,owner_id,name,invite_code,created_at,starts_at,ends_at,duration_days,objective,participants').order('created_at',{ascending:false});
  if(error){el.textContent='No se pudieron cargar los retos: '+error.message;return}
  if(!(ts||[]).length){el.textContent='Todavía no participas en retos privados.';return}
- const [memberships,lb]=await Promise.all([Promise.all(ts.map(t=>db.rpc('list_private_tournament_members',{p_tournament_id:t.id}))),db.rpc('get_leaderboard')]);
- const leaderboard=lb.data||[];
- el.innerHTML=(ts||[]).map((t,i)=>{const ms=memberships[i]?.data||[],ended=t.ends_at&&new Date(t.ends_at)<new Date(),scores=ms.map(m=>({name:m.username||'Trader',worth:Number(leaderboard.find(x=>String(x.username).toLowerCase()===String(m.username).toLowerCase())?.net_worth)||0})).sort((a,b)=>b.worth-a.worth);return '<div class="premium-entry"><b>🏆 '+esc(t.name)+'</b><div class="hint">'+(ended?'Finalizado':new Date(t.starts_at)>new Date()?'Próximo':'En curso')+' · '+Number(t.duration_days||7)+' días · '+ms.length+' participantes</div><div class="hint">Código: <b>'+esc(t.invite_code)+'</b> <button data-copy-challenge="'+esc(t.invite_code)+'">Copiar</button></div><div class="hint">Clasificación privada por patrimonio competitivo:</div>'+scores.map((m,j)=>'<div class="premium-metric"><span>'+(j+1)+'. '+esc(m.name)+'</span><b>'+fmt(m.worth)+'</b></div>').join('')+'<div class="hint">La tabla usa el patrimonio competitivo actual como referencia; no altera el ranking global ni crea premios automáticos.</div></div>'}).join('');
+ const {data:lb}=await db.rpc('get_leaderboard'),leaderboard=lb||[];
+ el.innerHTML=(ts||[]).map(t=>{const ended=t.ends_at&&new Date(t.ends_at)<new Date(),names=t.participants||[],scores=names.map(name=>({name,worth:Number(leaderboard.find(x=>String(x.username).toLowerCase()===String(name).toLowerCase())?.net_worth)||0})).sort((a,b)=>b.worth-a.worth);return '<div class="premium-entry"><b>🏆 '+esc(t.name)+'</b><div class="hint">'+(ended?'Finalizado':new Date(t.starts_at)>new Date()?'Próximo':'En curso')+' · '+Number(t.duration_days||7)+' días · '+names.length+' participantes</div><div class="hint">Código: <b>'+esc(t.invite_code)+'</b> <button data-copy-challenge="'+esc(t.invite_code)+'">Copiar</button></div><div class="hint">Clasificación privada por patrimonio competitivo:</div>'+scores.map((m,j)=>'<div class="premium-metric"><span>'+(j+1)+'. '+esc(m.name)+'</span><b>'+fmt(m.worth)+'</b></div>').join('')+'<div class="hint">Referencia basada en el patrimonio competitivo actual. Es una vista privada; no altera el ranking global ni genera premios automáticos.</div></div>'}).join('');
  el.querySelectorAll('[data-copy-challenge]').forEach(b=>b.onclick=()=>navigator.clipboard?.writeText(b.dataset.copyChallenge).then(()=>toast('Código copiado')).catch(()=>toast('Código: '+b.dataset.copyChallenge)));
 }
 async function createPrivateTournament(){
  if(!premiumGate())return;const name=document.getElementById('tournamentName').value.trim(),days=Number(document.getElementById('tournamentDuration').value),objective=document.getElementById('tournamentObjective').value;
  if(name.length<3)return toast('El nombre debe tener al menos 3 caracteres.');
  const starts=new Date(),ends=new Date(starts.getTime()+days*86400000);
- const {data,error}=await db.from('private_tournaments').insert({owner_id:currentUser.id,name,duration_days:days,objective,starts_at:starts.toISOString(),ends_at:ends.toISOString()}).select('id').single();
+ const {data,error}=await db.from('private_tournaments').insert({owner_id:currentUser.id,name,duration_days:days,objective,starts_at:starts.toISOString(),ends_at:ends.toISOString(),participants:[state.user||'Trader']}).select('id').single();
  if(error)return toast('No se pudo crear el reto: '+error.message);
  const {error:memberError}=await db.from('private_tournament_members').insert({tournament_id:data.id,user_id:currentUser.id,username:state.user||'Trader'});
  if(memberError){toast('Reto creado, pero no se pudo registrar al creador: '+memberError.message)}else toast('Reto privado creado. Comparte el código con tus amigos.');
