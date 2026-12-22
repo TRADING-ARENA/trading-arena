@@ -575,7 +575,7 @@ async function trade(side){
  }catch(e){toast(e.message||'No se pudo completar la operación.')}
  finally{window.marketTradeInProgress=false}
 }
-async function authAction(mode){
+async async function authAction(mode){
  try{
  const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value,username=document.getElementById('username').value.trim();
  if(!email||!password)return toast('Introduce correo y contraseña.');
