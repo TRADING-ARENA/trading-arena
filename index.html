@@ -213,7 +213,7 @@ async function joinRoom(){
 document.getElementById('quantity').addEventListener('input',estimate);
 document.getElementById('sellStock').addEventListener('change',()=>{document.getElementById('sellQuantity').value='';updateSellPanel()});
 document.getElementById('sellQuantity').addEventListener('input',updateSellPanel);
-document.getElementById('sellStockBtn').onclick=()=>{const s=document.getElementById('sellStock').value,q=Number(document.getElementById('sellQuantity').value),held=Number(state.positions[s]?.qty)||0;if(!s)return toast('No tienes acciones para vender.');if(!Number.isFinite(q)||q<=0)return toast('Introduce una cantidad válida.');if(q>held+1e-10)return toast('No puedes vender más acciones de las que tienes.');document.getElementById('tradeAsset').value=s;trade('sell')};
+document.getElementById('sellStockBtn').onclick=()=>{const s=document.getElementById('sellStock').value,q=Number(document.getElementById('sellQuantity').value),held=Number(state.positions[s]?.qty)||0;if(!s)return toast('No tienes acciones para vender.');if(!Number.isFinite(q)||q<=0)return toast('Introduce una cantidad válida.');if(q>held+1e-10)return toast('No puedes vender más acciones de las que tienes.');document.getElementById('tradeAsset').value=s;document.getElementById('quantity').value=String(q);trade('sell')};
 document.getElementById('quantity').addEventListener('input',estimate);
 document.getElementById('buyBtn').onclick=()=>trade('buy');
 document.getElementById('sellBtn').onclick=()=>trade('sell');
