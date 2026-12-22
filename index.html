@@ -375,8 +375,26 @@ async function trade(side){
  const estimated=Number(marketQuotes[symbol]?.price_eur)||0;
  if(!estimated)return toast('No hay una cotización válida para operar.');
  if(!window.confirm('Confirmar '+(side==='buy'?'COMPRA':'VENTA')+' de '+num(quantity)+' '+symbol+' al precio de mercado aproximado '+fmt(estimated)+' (importe '+fmt(estimated*quantity)+'). El servidor calculará el precio final.'))return;
- try{let {data:sd}=await db.auth.getSession();let session=sd.session;if(!session||!session.access_token||session.expires_at*1000<Date.now()+30000){const refreshed=await db.auth.refreshSession();session=refreshed.data.session;if(refreshed.error)throw refreshed.error}if(!session?.access_token)return toast('No se ha podido recuperar tu sesión. Vuelve a iniciar sesión.');const {data:verified,error:verifyError}=await db.auth.getUser(session.access_token);if(verifyError||!verified.user)return toast('Tu sesión no es válida. Inicia sesión de nuevo.');currentUser=verified.user;
- const response=await fetch(MARKET_FN,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_KEY},body:JSON.stringify({symbol,side,quantity})});const result=await response.json();if(!response.ok||!result.success)return toast('Operación no realizada: '+(result.error||'Error del proveedor'));await refreshMarket();await loadData();document.getElementById('sellQuantity').value='';updateSellPanel();toast((side==='buy'?'Compra':'Venta')+' virtual realizada a '+fmt(result.quote.price_eur)+(result.quote.simulated?' · precio simulado':''))}catch(e){toast('No se pudo completar la operación: '+(e.message||'error de sesión o conexión'))}
+ if(window.marketTradeInProgress)return toast('Ya hay una operación en curso. Espera un momento.');
+ window.marketTradeInProgress=true;
+ try{
+  let {data:sd}=await db.auth.getSession();let session=sd.session;
+  if(!session||!session.access_token||session.expires_at*1000<Date.now()+30000){const refreshed=await db.auth.refreshSession();session=refreshed.data.session;if(refreshed.error)throw refreshed.error}
+  if(!session?.access_token)throw new Error('No se ha podido recuperar tu sesión. Vuelve a iniciar sesión.');
+  const {data:verified,error:verifyError}=await db.auth.getUser(session.access_token);
+  if(verifyError||!verified.user)throw new Error('Tu sesión no es válida. Inicia sesión de nuevo.');
+  currentUser=verified.user;
+  const response=await fetch(MARKET_FN,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_KEY},body:JSON.stringify({symbol,side,quantity})});
+  let result;try{result=await response.json()}catch(_){throw new Error('El servidor no devolvió una confirmación legible. Comprueba tus operaciones antes de repetirla.')}
+  if(!response.ok||!result?.success)throw new Error(result?.error||'El servidor rechazó la operación.');
+  const quote=result.quote||{},price=Number(quote.price_eur);
+  document.getElementById('quantity').value='';
+  const successText=(side==='buy'?'Compra':'Venta')+' virtual realizada'+(Number.isFinite(price)&&price>0?' a '+fmt(price):'')+(quote.simulated?' · precio simulado':'');
+  toast(successText);
+  document.getElementById('sellQuantity').value='';
+  try{await refreshMarket();await loadData();updateSellPanel()}catch(syncError){console.warn('Operación realizada; fallo al refrescar la pantalla:',syncError);toast(successText+'. La pantalla se actualizará en unos segundos.')}
+ }catch(e){toast(e.message||'No se pudo completar la operación.')}
+ finally{window.marketTradeInProgress=false}
 }
 async function authAction(mode){
  const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value,username=document.getElementById('username').value.trim();
