@@ -308,7 +308,7 @@ function updateSellPanel(){
  document.getElementById('sellPrice').textContent=price>0?fmt(price):'Cotización no disponible';
  const amount=Number(document.getElementById('sellQuantity').value)||0;
  document.getElementById('sellEstimate').textContent=price>0?fmt(amount*price):'—';
- document.getElementById('sellStockBtn').disabled=!s||qty<=0||price<=0;
+ document.getElementById('sellStockBtn').disabled=!s||qty<=0;
  document.getElementById('sellQuantity').max=String(qty||'');
 }
 function updateMarketUI(){const s=document.getElementById('tradeAsset').value,a=asset(s),q=marketQuotes[s],pe=document.getElementById('marketPrice'),ue=document.getElementById('marketUpdated');if(q&&Number(q.price_eur)>0){pe.textContent=fmt(q.price_eur);ue.textContent=a.t==='stock'?'PRECIO SIMULADO · se recalcula cada 30 s':'Binance Spot · '+(marketUpdatedAt?new Date(marketUpdatedAt).toLocaleTimeString('es-ES'):'actualizado')+' · en directo'}else{pe.textContent='Cotización no disponible';ue.textContent='No se permite operar sin cotización válida.'}estimate()}
@@ -373,8 +373,9 @@ async function trade(side){
   await loadData();toast('Orden guardada. El servidor vigilará el precio automáticamente.');return;
  }
  const estimated=Number(marketQuotes[symbol]?.price_eur)||0;
- if(!estimated)return toast('No hay una cotización válida para operar.');
- if(!window.confirm('Confirmar '+(side==='buy'?'COMPRA':'VENTA')+' de '+num(quantity)+' '+symbol+' al precio de mercado aproximado '+fmt(estimated)+' (importe '+fmt(estimated*quantity)+'). El servidor calculará el precio final.'))return;
+ if(!estimated&&side==='buy')return toast('No hay una cotización válida para comprar ahora. Actualiza el mercado e inténtalo de nuevo.');
+ const confirmationPrice=estimated>0?' al precio de mercado aproximado '+fmt(estimated)+' (importe '+fmt(estimated*quantity)+')':' al precio que calcule el servidor en el momento de la ejecución';
+ if(!window.confirm('Confirmar '+(side==='buy'?'COMPRA':'VENTA')+' de '+num(quantity)+' '+symbol+confirmationPrice+'. El servidor comprobará la cotización y validará la operación antes de ejecutarla.'))return;
  if(window.marketTradeInProgress)return toast('Ya hay una operación en curso. Espera un momento.');
  window.marketTradeInProgress=true;
  try{
