@@ -23,7 +23,7 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
 <body>
 <header class="top">
  <div><div class="brand">TRADING <b>ARENA</b></div><div class="subbrand">SIMULADOR VIRTUAL • ACCIONES Y CRIPTO</div></div>
- <div class="topright"><span class="live">● MERCADOS EN DIRECTO EN EL GRÁFICO</span><button id="loginBtn">Iniciar sesión</button><div class="avatar" id="avatar">?</div></div>
+ <div class="topright"><span class="live">● MERCADOS EN DIRECTO EN EL GRÁFICO</span><button id="loginBtn" type="button" onclick="document.getElementById('modal').style.display='grid'">Iniciar sesión</button><div class="avatar" id="avatar">?</div></div>
 </header>
 <main class="shell" id="inicio">
  <nav class="quicknav" aria-label="Acceso rápido a secciones">
@@ -448,7 +448,7 @@ document.getElementById('buyBtn').onclick=()=>trade('buy');
 document.getElementById('sellBtn').onclick=()=>trade('sell');
 document.getElementById('marketFilter').onchange=buildAssets;
 document.getElementById('tradeAsset').onchange=e=>{chart(e.target.value);buildAssets();updateMarketUI()};
-document.getElementById('loginBtn').onclick=()=>currentUser?db.auth.signOut().then(()=>toast('Sesión cerrada')):showModal();
+
 document.getElementById('closeModal').onclick=hideModal;
 document.getElementById('signInBtn').onclick=()=>authAction('signin');
 document.getElementById('googleSignInBtn').onclick=googleSignIn;
