@@ -92,7 +92,7 @@ const assets=[
 const fmt=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(Number(n)||0);
 const num=n=>new Intl.NumberFormat('es-ES',{maximumFractionDigits:8}).format(Number(n)||0);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const blank=()=>({cash:1000,positions:{},history:[],user:'',selected:'AAPL'});
+const blank=()=>({cash:1000,excludedBonus:0,positions:{},history:[],user:'',selected:'AAPL'});
 let state=blank(),currentUser=null,lastRoomCode='',marketQuotes={},marketUpdatedAt=null,marketTimer=null;
 const MARKET_FN=SUPABASE_URL+'/functions/v1/market-data';
 function asset(s){return assets.find(a=>a.s===s)||{s,n:s,t:'stock',tv:'NASDAQ:AAPL'}}
@@ -108,10 +108,10 @@ function render(){
  document.getElementById('equity').textContent=fmt(equity);
  document.querySelector('#equity').parentElement.querySelector('.label').textContent='PATRIMONIO TOTAL';
  document.getElementById('rankValue').textContent=fmt(equity);
- const r=(equity-1000)/1000*100,re=document.getElementById('return');
+ const performanceEquity=equity-Number(state.excludedBonus||0);\n const r=(performanceEquity-1000)/1000*100,re=document.getElementById('return');
  re.textContent=(r>=0?'+':'')+r.toFixed(2).replace('.',',')+' %';
  re.className='value '+(r>=0?'positive':'negative');
- document.getElementById('pnl').textContent=fmt(equity-1000)+' frente al inicio';
+ document.getElementById('pnl').textContent=fmt(performanceEquity-1000)+' frente al inicio';
  document.getElementById('avatar').textContent=(state.user||'?').slice(0,1).toUpperCase();
  document.getElementById('loginBtn').textContent=state.user||'Iniciar sesión';
  const rows=Object.entries(state.positions).filter(([s,p])=>Number(p.qty)>1e-10);
@@ -123,13 +123,13 @@ function render(){
 async function loadData(){
  if(!currentUser){state=blank();render();renderLeaderboard([]);return}
  const [pr,po,tr,lb]=await Promise.all([
-  db.from('profiles').select('username,cash_balance').eq('id',currentUser.id).single(),
+  db.from('profiles').select('username,cash_balance,excluded_bonus').eq('id',currentUser.id).single(), 
   db.from('positions').select('symbol,asset_type,quantity,average_price').eq('user_id',currentUser.id),
   db.from('trades').select('symbol,side,total,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(30),
   db.rpc('get_leaderboard')
  ]);
  if(pr.error){toast('No se pudo cargar el perfil: '+pr.error.message);return}
- state.user=pr.data.username;state.cash=Number(pr.data.cash_balance);state.positions={};
+ state.user=pr.data.username;state.cash=Number(pr.data.cash_balance);state.excludedBonus=Number(pr.data.excluded_bonus)||0;state.positions={};
  (po.data||[]).forEach(p=>state.positions[p.symbol]={qty:Number(p.quantity),avg:Number(p.average_price)});
  state.history=(tr.data||[]).map(t=>({symbol:t.symbol,side:t.side,total:Number(t.total)}));
  render();renderLeaderboard(lb.data||[]);
