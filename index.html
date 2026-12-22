@@ -306,7 +306,7 @@ function updateSellPanel(){
  document.getElementById('sellStockBtn').disabled=!s||qty<=0||price<=0;
  document.getElementById('sellQuantity').max=String(qty||'');
 }
-function updateMarketUI(){const s=document.getElementById('tradeAsset').value,a=asset(s),q=marketQuotes[s],pe=document.getElementById('marketPrice'),ue=document.getElementById('marketUpdated');if(q&&Number(q.price_eur)>0){pe.textContent=fmt(q.price_eur);ue.textContent=a.t==='stock'?'PRECIO SIMULADO · no representa el mercado real':'Binance Spot · '+(marketUpdatedAt?new Date(marketUpdatedAt).toLocaleTimeString('es-ES'):'actualizado')+' · cada 5 min'}else{pe.textContent='Cotización no disponible';ue.textContent='No se permite operar sin cotización válida.'}estimate()}
+function updateMarketUI(){const s=document.getElementById('tradeAsset').value,a=asset(s),q=marketQuotes[s],pe=document.getElementById('marketPrice'),ue=document.getElementById('marketUpdated');if(q&&Number(q.price_eur)>0){pe.textContent=fmt(q.price_eur);ue.textContent=a.t==='stock'?'PRECIO SIMULADO · se recalcula cada 30 s':'Binance Spot · '+(marketUpdatedAt?new Date(marketUpdatedAt).toLocaleTimeString('es-ES'):'actualizado')+' · en directo'}else{pe.textContent='Cotización no disponible';ue.textContent='No se permite operar sin cotización válida.'}estimate()}
 
 function scheduleRealtimeRefresh(){
  clearTimeout(realtimeRefreshTimer);
