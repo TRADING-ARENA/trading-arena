@@ -392,6 +392,6 @@ document.getElementById('copyRoom').onclick=()=>{if(!lastRoomCode)return toast('
 document.getElementById('resetBtn').textContent='Cerrar sesión';
 document.getElementById('resetBtn').onclick=()=>currentUser?db.auth.signOut():showModal();
 db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;if(session)hideModal();queueMicrotask(()=>{loadData();loadRooms()})});
-(async()=>{const {data}=await db.auth.getSession();currentUser=data.session?.user||null;buildAssets();chart('AAPL');updateOrderFields();await refreshMarket();marketTimer=setInterval(async()=>{await refreshMarket();if(currentUser)await loadData()},300000);setInterval(refreshLeaderboard,180000);setInterval(refreshOrders,30000);await loadData();await loadRooms()})();
+(async()=>{const {data}=await db.auth.getSession();currentUser=data.session?.user||null;buildAssets();chart('AAPL');updateOrderFields();await refreshMarket();marketTimer=setInterval(async()=>{await refreshMarket();if(currentUser)await loadData()},300000);setInterval(refreshLeaderboard,300000);setInterval(refreshOrders,30000);await loadData();await loadRooms()})();
 </script>
 </body></html>
