@@ -101,7 +101,7 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
  </div>
  <div class="section mini-grid">
   <section class="panel"><div class="sectionhead"><h2>🏆 Competición semanal</h2><span class="pill">Premios: 100 € · 50 € · 25 € virtuales</span></div><table class="table"><thead><tr><th>#</th><th>JUGADOR</th><th>RENTABILIDAD</th></tr></thead><tbody id="weeklyRank"><tr><td class="empty" colspan="3">Clasificación mundial: todos los jugadores registrados.</td></tr></tbody></table><div id="lastAward" class="hint" style="margin-top:10px">Los 3 primeros reciben 100 €, 50 € y 25 € virtuales al comenzar la siguiente semana. Sin valor monetario real.</div></section>
-  <section class="panel"><div class="sectionhead"><h2>👤 Comunidad de traders</h2><span class="pill">Perfiles públicos</span></div><table class="table"><thead><tr><th>JUGADOR</th><th>OPERACIONES</th><th>ACTIVOS</th><th>PATRIMONIO*</th></tr></thead><tbody id="publicTraders"><tr><td class="empty" colspan="4">Inicia sesión para ver los perfiles.</td></tr></tbody></table><div class="hint" style="margin-top:9px">*Sin bonificaciones virtuales. Solo estadísticas agregadas, nunca correos ni datos de acceso.</div></section>
+  <section class="panel"><div class="sectionhead"><h2>👤 Comunidad de traders</h2><span class="pill">Perfiles públicos</span></div><table class="table"><thead><tr><th>JUGADOR</th><th>OPERACIONES</th><th>ACTIVOS</th><th>PATRIMONIO*</th><th>SEGUIR</th></tr></thead><tbody id="publicTraders"><tr><td class="empty" colspan="4">Inicia sesión para ver los perfiles.</td></tr></tbody></table><div class="hint" style="margin-top:9px">*Sin bonificaciones virtuales. Solo estadísticas agregadas, nunca correos ni datos de acceso.</div></section>
  </div>
  <div class="section panel"><div class="sectionhead"><h2>📚 Historial completo</h2><span class="pill">Últimas 100 operaciones</span></div><div style="overflow-x:auto"><table class="table"><thead><tr><th>FECHA</th><th>TIPO</th><th>ACTIVO</th><th>CANTIDAD</th><th>PRECIO</th><th>IMPORTE</th></tr></thead><tbody id="fullHistory"><tr><td class="empty" colspan="6">Inicia sesión para ver tu historial.</td></tr></tbody></table></div></div>
 
@@ -169,7 +169,7 @@ async function loadData(){
  const awardRow=award.data?.[0];if(awardRow)document.getElementById('lastAward').textContent='Ganador de la semana anterior: '+awardRow.winner_username+' · +'+fmt(awardRow.prize)+' virtuales.';
  const equity=Number(state.cash)+totalMarketValue()-state.excludedBonus;
  await db.rpc('record_portfolio_snapshot',{p_equity:Math.max(0,equity)});
- const [sn,wr,pt]=await Promise.all([
+ const [sn,wr,pt,fo]=await Promise.all([
   db.from('portfolio_snapshots').select('captured_at,equity').eq('user_id',currentUser.id).order('captured_at',{ascending:true}).limit(2000),
   db.rpc('get_weekly_leaderboard'),
   db.rpc('get_public_traders'),
