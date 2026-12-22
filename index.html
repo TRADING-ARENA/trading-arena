@@ -107,7 +107,7 @@ button.primary:hover{box-shadow:0 0 24px #e879f9aa;transform:translateY(-1px)}
 </header>
 <main class="shell" id="inicio">
  <nav class="quicknav" aria-label="Acceso rápido a secciones">
-  <a href="#inicio">Inicio</a><a href="#grafico">Gráfico</a><a href="#operar">Comprar / vender</a><a href="#posiciones">Posiciones</a><a href="#operaciones">Operaciones</a><a href="#venta">Venta de acciones</a><a href="#ordenes">Órdenes</a><a href="#clasificacion">Clasificación</a><a href="#salas">Salas</a><a href="#estadisticas">Estadísticas</a><a href="#favoritos">Favoritos</a><a href="#movimientos">Movimientos</a><a href="#evolucion">Evolución</a><a href="#distribucion">Cartera</a><a href="#semanal">Liga semanal</a><a href="#comunidad">Comunidad</a><a href="#premium">👑 Premium</a><a href="#alertas">Alertas</a><a href="#chat">Chat</a><a href="#noticias">Noticias</a><a href="#calendario">Calendario</a><a href="#historial">Historial completo</a>
+  <a href="#inicio">Inicio</a><a href="#grafico">Gráfico</a><a href="#operar">Comprar / vender</a><a href="#posiciones">Posiciones</a><a href="#operaciones">Operaciones</a><a href="#venta">Venta de acciones</a><a href="#ordenes">Órdenes</a><a href="#clasificacion">Clasificación</a><a href="#salas">Salas</a><a href="#duelos">⚔️ Duelos</a><a href="#replay">⏪ Replay</a><a href="#estadisticas">Estadísticas</a><a href="#favoritos">Favoritos</a><a href="#movimientos">Movimientos</a><a href="#evolucion">Evolución</a><a href="#distribucion">Cartera</a><a href="#semanal">Liga semanal</a><a href="#comunidad">Comunidad</a><a href="#premium">👑 Premium</a><a href="#alertas">Alertas</a><a href="#chat">Chat</a><a href="#noticias">Noticias</a><a href="#calendario">Calendario</a><a href="#historial">Historial completo</a>
  </nav>
  <div class="arena-strip"><div><span class="arena-kicker">✦ MODO GAMER ARENA · TEMPORADA LIVE ✦</span><strong>DOMINA EL MERCADO. CONQUISTA EL RANKING.</strong><small>Analiza · Opera · Gana XP · Sube de división</small></div><div class="arena-emblem">♛<span>CHAMPION</span></div></div>
  <div class="heading"><div><div class="eyebrow">PANEL DE CONTROL</div><h1>Tu cartera de inversión</h1><div class="muted" style="margin-top:5px;font-size:12px">Compite, invierte y aprende. Sin dinero real.</div></div><button id="resetBtn">↻ Reiniciar simulación</button></div>
@@ -172,7 +172,17 @@ button.primary:hover{box-shadow:0 0 24px #e879f9aa;transform:translateY(-1px)}
  <div class="bottomgrid section">
   <section class="panel" id="clasificacion"><div class="sectionhead"><h2>🏆 Clasificación</h2><span class="muted" style="font-size:11px">Patrimonio total · efectivo + valor actual de los activos · actualización cada 2 minutos</span></div><table class="table"><thead><tr><th>#</th><th>JUGADOR</th><th>PATRIMONIO</th></tr></thead><tbody><tr><td>1</td><td>Tu cuenta</td><td id="rankValue">1.000,00 €</td></tr><tr><td>—</td><td class="muted">Invita amigos para competir</td><td>—</td></tr></tbody></table><div class="league" id="leagueStatus"><b>Tu liga</b><div class="hint">Inicia sesión para calcular tu división.</div></div></section>
   <section class="panel" id="salas"><div class="sectionhead"><h2>👥 Jugar con amigos</h2></div><p class="muted" style="font-size:12px;line-height:1.6">Compite con otros jugadores. Tus salas solo son visibles para sus participantes.</p><div class="field"><label>CÓDIGO DE SALA</label><input id="roomName" placeholder="Nombre de la sala" maxlength="40"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button id="createRoomBtn">Crear sala</button><button id="copyRoom">Copiar último código</button></div><div class="field"><label>UNIRSE CON CÓDIGO</label><input id="joinCode" maxlength="8" placeholder="8 caracteres"></div><button id="joinRoomBtn" style="width:100%">Unirse a sala</button><div id="roomStatus" class="hint" style="margin-top:10px">Inicia sesión para ver tus salas.</div></section>
- </div>
+
+  <section class="panel" id="duelos">
+   <div class="sectionhead"><h2>⚔️ Duelo 1 contra 1</h2><span class="pill">24 HORAS</span></div>
+   <p class="hint">Reta a otro trader. Cuando acepte, comienza una competición de 24 horas y gana quien consiga mayor rentabilidad porcentual.</p>
+   <div class="field"><label>USUARIO AL QUE QUIERES RETAR</label><input id="duelOpponent" maxlength="24" placeholder="Nombre de usuario"></div>
+   <button id="createDuelBtn" class="primary" style="width:100%">Crear reto</button>
+   <div class="field"><label>ACEPTAR UN RETO · CÓDIGO</label><input id="duelCode" maxlength="8" placeholder="Código de 8 caracteres"></div>
+   <button id="acceptDuelBtn" style="width:100%">Aceptar duelo</button>
+   <div id="duelList" class="hint" style="margin-top:13px">Inicia sesión para ver tus duelos.</div>
+   <p class="hint" style="margin-top:10px">La puntuación compara la variación porcentual del patrimonio de cada cuenta desde el inicio; no modifica ni separa tus fondos, posiciones u operaciones.</p>
+  </section> </div>
 
  <div class="section mini-grid">
   <section class="panel" id="estadisticas"><div class="sectionhead"><h2>📈 Estadísticas personales</h2><span class="pill">Tu rendimiento</span></div><div class="statgrid" id="personalStats"><div class="statbox"><span class="hint">Operaciones</span><b>—</b></div><div class="statbox"><span class="hint">Volumen operado</span><b>—</b></div><div class="statbox"><span class="hint">Activos en cartera</span><b>—</b></div><div class="statbox"><span class="hint">Mejor posición</span><b>—</b></div></div><div class="hint" id="statsNote" style="margin-top:9px">Inicia sesión para ver tus estadísticas.</div><div style="margin-top:12px;padding:12px;background:#0b1524;border-radius:10px"><b id="levelTitle">Nivel 1 · Novato</b><div style="height:7px;background:#223047;border-radius:8px;margin:8px 0"><div id="levelProgress" style="height:7px;width:0%;background:#21c58e;border-radius:8px"></div></div><small id="levelNote" class="hint">20 XP por operación.</small></div></section>
@@ -192,6 +202,20 @@ button.primary:hover{box-shadow:0 0 24px #e879f9aa;transform:translateY(-1px)}
 <div class="section panel" id="chat"><h2>💬 Chat global</h2><div id="chatMessages" style="height:230px;overflow:auto;background:#0b1524;padding:10px;border:1px solid var(--line);border-radius:10px">Inicia sesión para participar.</div><div class="tradegrid" style="margin-top:8px"><input id="chatInput" maxlength="300" placeholder="Escribe un mensaje…"><button id="sendChat" class="primary">Enviar</button></div></div>
 <div class="section panel" id="historial"><div class="sectionhead"><h2>📚 Historial completo</h2><span class="pill">Últimas 100 operaciones</span></div><div class="tradegrid"><select id="historyAsset"><option value="all">Todos</option></select><select id="historySide"><option value="all">Compra y venta</option><option value="buy">Compras</option><option value="sell">Ventas</option></select><input type="date" id="historyFrom"><input type="date" id="historyTo"></div><div style="overflow-x:auto"><table class="table"><thead><tr><th>FECHA</th><th>TIPO</th><th>ACTIVO</th><th>CANTIDAD</th><th>PRECIO</th><th>IMPORTE</th></tr></thead><tbody id="fullHistory"><tr><td class="empty" colspan="6">Inicia sesión para ver tu historial.</td></tr></tbody></table></div>
 </div>
+
+ <section class="section panel" id="replay">
+  <div class="sectionhead"><div><div class="eyebrow">ENTRENAMIENTO HISTÓRICO</div><h2>⏪ Replay del mercado</h2></div><span class="pill">SIN RIESGO</span></div>
+  <p class="hint">Reproduce cotizaciones históricas guardadas y practica la lectura del mercado. Es una herramienta de análisis: no ejecuta operaciones ni cambia tu saldo.</p>
+  <div class="tradegrid">
+   <div class="field"><label>ACTIVO</label><select id="replayAsset"></select></div>
+   <div class="field"><label>PERIODO</label><select id="replayRange"><option value="1">Últimas 24 horas</option><option value="7" selected>Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="all">Todo el histórico disponible</option></select></div>
+  </div>
+  <button id="loadReplayBtn">Cargar histórico</button>
+  <div id="replayChart" class="chartline" style="height:230px;margin-top:12px;display:grid;place-items:center"><span class="hint">Selecciona un activo para cargar sus datos.</span></div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px"><button id="replayPlayBtn" class="primary" disabled>▶ Reproducir</button><button id="replayStepBtn" disabled>Avanzar</button><span id="replayPrice" class="pill">—</span></div>
+  <input id="replaySeek" type="range" min="0" max="0" value="0" disabled style="margin-top:12px">
+  <div id="replayInfo" class="hint" style="margin-top:8px">El histórico se va acumulando con las muestras que registra el mercado.</div>
+ </section>
  <section class="section panel premium-panel" id="premium">
   <div class="sectionhead"><div><div class="eyebrow">TRADING ARENA MEMBERSHIP</div><h2>👑 Trading Arena Premium</h2><div class="hint">Más análisis, herramientas y personalización. El trading y la competición siguen siendo iguales para todos.</div></div><span class="pill" id="premiumStatus">PLAN GRATIS</span></div>
   <div class="premium-hero"><div><div class="premium-price">2 € <small>/ 30 días</small></div><div class="hint">Pago único · Sin renovación automática · Sin ventajas en saldo ni rentabilidad</div></div><button id="premiumCheckout" class="primary">Activar Premium · 2 €</button></div><div id="kofiPaymentInstructions" class="premium-card" style="display:none;margin:14px 0;border-color:var(--arena-gold)"><h3>💳 Termina tu activación en Ko-fi</h3><p>1. Abre Ko-fi y aporta exactamente <b>2,00 €</b> en un único pago.<br>2. En el campo <b>mensaje o comentario</b> de la aportación, pega el código personal que aparece abajo.<br>3. Confirma el pago. Cuando Ko-fi nos notifique el pago, Premium se activará durante 30 días.</p><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0"><code id="kofiPaymentCode" style="font-size:18px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;user-select:all"></code><button type="button" id="copyKofiCode">Copiar código</button><a id="openKofiPage" href="https://ko-fi.com/prunierito" target="_blank" rel="noopener" class="primary" style="padding:10px 14px;text-decoration:none;border-radius:8px">Abrir Ko-fi</a></div><p class="hint">El código caduca a los 30 minutos. No lo pongas en el concepto bancario: debe ir en el mensaje de Ko-fi.</p></div>
@@ -581,6 +605,60 @@ async function saveProtectionOrders(){
  await loadData();toast('Protección guardada. El servidor vigilará ambos niveles cada minuto.');
 }
 
+
+let duelRows=[],replayPoints=[],replayIndex=0,replayTimer=null;
+async function loadDuels(){
+ const el=document.getElementById('duelList');if(!el)return;
+ if(!currentUser){el.textContent='Inicia sesión para ver tus duelos.';return}
+ const {data,error}=await db.rpc('get_my_duels');
+ if(error){el.textContent='No se pudieron cargar los duelos: '+error.message;return}
+ duelRows=data||[];
+ el.innerHTML=duelRows.length?duelRows.map(d=>{
+  const active=d.status==='active'&&d.ends_at&&new Date(d.ends_at)>new Date(),finished=d.status==='active'&&!active||d.status==='completed';
+  const opponent=d.challenger_username===state.username?d.opponent_username:d.challenger_username;
+  const mine=Number(d.my_return_pct),theirs=Number(d.opponent_return_pct);
+  return '<div class="premium-entry" style="margin-top:8px"><b>⚔️ '+esc(opponent||'Trader')+'</b><span class="pill" style="float:right">'+(d.status==='pending'?'PENDIENTE':active?'EN CURSO':finished?'FINALIZADO':'CANCELADO')+'</span><div class="hint">'+(d.status==='pending'?'Código para compartir: ': 'Comenzó: '+(d.starts_at?new Date(d.starts_at).toLocaleString('es-ES'):'—')+' · termina: '+(d.ends_at?new Date(d.ends_at).toLocaleString('es-ES'):'—'))+'</div>'+(d.status==='pending'?'<b>'+esc(d.invite_code)+'</b> <button class="chip" data-copy-duel="'+esc(d.invite_code)+'">Copiar</button>':'<div style="display:flex;gap:16px;margin-top:7px"><span>Tu rentabilidad: <b class="'+(mine>=0?'positive':'negative')+'">'+(Number.isFinite(mine)?mine.toFixed(2)+' %':'—')+'</b></span><span>Rival: <b class="'+(theirs>=0?'positive':'negative')+'">'+(Number.isFinite(theirs)?theirs.toFixed(2)+' %':'—')+'</b></span></div>')+'</div>';
+ }).join(''):'Todavía no tienes duelos. ¡Reta a alguien!';
+ el.querySelectorAll('[data-copy-duel]').forEach(b=>b.onclick=()=>navigator.clipboard?.writeText(b.dataset.copyDuel).then(()=>toast('Código copiado')).catch(()=>toast('Código: '+b.dataset.copyDuel)));
+}
+async function createDuel(){
+ if(!currentUser)return showModal();
+ const username=document.getElementById('duelOpponent').value.trim();if(!username)return toast('Escribe el usuario al que quieres retar.');
+ const {data,error}=await db.rpc('create_duel',{p_opponent_username:username});
+ if(error)return toast(error.message);
+ const duel=data?.[0];document.getElementById('duelOpponent').value='';
+ if(duel){document.getElementById('duelCode').value=duel.invite_code;toast('Reto creado. Comparte el código con '+username+'.');}
+ await loadDuels();
+}
+async function acceptDuel(){
+ if(!currentUser)return showModal();
+ const code=document.getElementById('duelCode').value.trim().toUpperCase();if(!code)return toast('Introduce el código del duelo.');
+ const {error}=await db.rpc('accept_duel',{p_code:code});if(error)return toast(error.message);
+ document.getElementById('duelCode').value='';toast('¡Duelo iniciado! Tenéis 24 horas.');await loadDuels();
+}
+function renderReplay(){
+ const el=document.getElementById('replayChart');if(!el)return;
+ if(!replayPoints.length){el.innerHTML='<span class="hint">No hay muestras históricas disponibles para este activo y periodo.</span>';return}
+ const pts=replayPoints.slice(0,replayIndex+1),vals=replayPoints.map(x=>Number(x.price_eur)),min=Math.min(...vals),max=Math.max(...vals),span=max-min||1,w=700,h=220,pad=14;
+ const coords=pts.map((p,i)=>[pad+(replayPoints.length<2?0:i/(replayPoints.length-1))*(w-pad*2),h-pad-(Number(p.price_eur)-min)/span*(h-pad*2)]);
+ const path=coords.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+ el.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="100%" preserveAspectRatio="none"><path d="'+path+'" fill="none" stroke="#e879ff" stroke-width="3" vector-effect="non-scaling-stroke"/><text x="12" y="16" fill="#b7a8d1" font-size="10">'+fmt(max)+'</text><text x="12" y="'+(h-5)+'" fill="#b7a8d1" font-size="10">'+fmt(min)+'</text></svg>';
+ const p=replayPoints[replayIndex];document.getElementById('replayPrice').textContent=fmt(p.price_eur)+' · '+new Date(p.captured_at).toLocaleString('es-ES');
+ document.getElementById('replayInfo').textContent='Muestra '+(replayIndex+1)+' de '+replayPoints.length+' · '+new Date(replayPoints[0].captured_at).toLocaleString('es-ES')+' — '+new Date(replayPoints[replayPoints.length-1].captured_at).toLocaleString('es-ES');
+ document.getElementById('replaySeek').max=String(replayPoints.length-1);document.getElementById('replaySeek').value=String(replayIndex);
+ document.getElementById('replayPlayBtn').disabled=replayPoints.length<2;document.getElementById('replayStepBtn').disabled=replayIndex>=replayPoints.length-1;
+}
+async function loadReplay(){
+ stopReplay();const symbol=document.getElementById('replayAsset').value,range=document.getElementById('replayRange').value;
+ if(!symbol)return toast('Selecciona un activo.');
+ let q=db.from('market_price_history').select('price_eur,captured_at').eq('symbol',symbol).order('captured_at',{ascending:true}).limit(3000);
+ if(range!=='all')q=q.gte('captured_at',new Date(Date.now()-Number(range)*86400000).toISOString());
+ const {data,error}=await q;if(error){document.getElementById('replayInfo').textContent='No se pudo leer el histórico: '+error.message;return}
+ replayPoints=data||[];replayIndex=0;renderReplay();
+ if(replayPoints.length<2)document.getElementById('replayInfo').textContent='Solo hay '+replayPoints.length+' muestra(s) guardadas. El replay mejorará a medida que se acumulen datos históricos.';
+}
+function stopReplay(){if(replayTimer){clearInterval(replayTimer);replayTimer=null}const b=document.getElementById('replayPlayBtn');if(b)b.textContent='▶ Reproducir'}
+function toggleReplay(){if(replayTimer){stopReplay();return}if(replayIndex>=replayPoints.length-1)replayIndex=0;document.getElementById('replayPlayBtn').textContent='Ⅱ Pausar';replayTimer=setInterval(()=>{if(replayIndex>=replayPoints.length-1){stopReplay();return}replayIndex++;renderReplay()},650)}
 function updatePremiumUI(){const premium=!!state.isPremium;const badge=document.getElementById('premiumStatus');if(badge)badge.textContent=premium?'👑 PREMIUM ACTIVO':'PLAN GRATIS';const button=document.getElementById('premiumCheckout');if(button)button.textContent=premium?'Premium activo ✓':'Activar Premium · 2 €/mes';['journal','goals','portfolioPremium','weeklyPremium','tournament','advanced','historyPremium'].forEach(k=>{const lock=document.getElementById(k+'Lock'),tools=document.getElementById(k+'Tools'),data=document.getElementById(k+'Data');if(lock)lock.style.display=premium?'none':'block';if(tools)tools.style.display=premium?'block':'none';if(data)data.style.display=premium?'block':'none'});}
 async function loadPremiumTools(){updatePremiumUI();if(!currentUser||!state.isPremium)return;await Promise.all([loadJournalEntries(),loadTradingGoals(),loadPrivateTournaments(),loadPremiumAnalytics(),loadPremiumWeeklySummary()]);}
 async function saveJournalEntry(){if(!state.isPremium)return toast('Esta herramienta es exclusiva Premium.');const note=document.getElementById('journalNote').value.trim();if(!note)return toast('Escribe una nota primero.');const {error}=await db.from('trading_journal').insert({user_id:currentUser.id,symbol:document.getElementById('journalSymbol').value,side:document.getElementById('journalSide').value,note});if(error)return toast(error.message);document.getElementById('journalNote').value='';await loadJournalEntries();toast('Nota privada guardada.');}
@@ -595,7 +673,7 @@ async function loadAllPremiumHistory(){if(!currentUser||!state.isPremium)return;
 const journalSymbol=document.getElementById('journalSymbol');if(journalSymbol)journalSymbol.innerHTML=assets.map(a=>'<option value="'+a.s+'">'+a.s+'</option>').join('');
 
 if(new URLSearchParams(location.search).get('paypal')==='success'){const u=new URL(location.href);u.searchParams.delete('paypal');history.replaceState({},document.title,u.pathname+u.hash);setTimeout(async()=>{for(let n=0;n<8;n++){if(currentUser)await loadData();if(state.isPremium){toast('¡Premium activado! Gracias por suscribirte.');return}await new Promise(r=>setTimeout(r,3000));}toast('PayPal ha recibido tu autorización. Estamos esperando su confirmación para activar Premium.');},1200);}
-document.getElementById('premiumCheckout').onclick=async()=>{if(!currentUser)return showModal();if(state.isPremium)return toast('Ya tienes Premium activo.');const btn=document.getElementById('premiumCheckout');btn.disabled=true;btn.textContent='Preparando pago…';try{const {data,error}=await db.functions.invoke('kofi-billing',{body:{action:'create-intent'}});if(error)throw error;if(!data?.checkout_url||!data?.payment_code)throw new Error(data?.error||'No se pudo preparar el pago de Ko-fi.');const help=document.getElementById('kofiPaymentInstructions');document.getElementById('kofiPaymentCode').textContent=data.payment_code;help.style.display='block';document.getElementById('copyKofiCode').onclick=async()=>{try{await navigator.clipboard.writeText(data.payment_code);toast('Código copiado. Pégalo en el mensaje de Ko-fi.');}catch(e){toast('Selecciona y copia el código que aparece en pantalla.');}};help.scrollIntoView({behavior:'smooth',block:'center'});window.open(data.checkout_url,'_blank','noopener');toast('Código generado. Pégalo en el mensaje de tu aportación en Ko-fi.');}catch(e){toast('No se pudo iniciar Ko-fi: '+(e.message||'inténtalo de nuevo'));}finally{btn.disabled=false;btn.textContent='Activar Premium · 2 €';}};document.getElementById('saveJournal').onclick=saveJournalEntry;document.getElementById('saveGoal').onclick=saveTradingGoal;document.getElementById('createTournament').onclick=createPrivateTournament;
+document.getElementById('premiumCheckout').onclick=async()=>{if(!currentUser)return showModal();if(state.isPremium)return toast('Ya tienes Premium activo.');const btn=document.getElementById('premiumCheckout');btn.disabled=true;btn.textContent='Preparando pago…';try{const {data,error}=await db.functions.invoke('kofi-billing',{body:{action:'create-intent'}});if(error)throw error;if(!data?.checkout_url||!data?.payment_code)throw new Error(data?.error||'No se pudo preparar el pago de Ko-fi.');const help=document.getElementById('kofiPaymentInstructions');document.getElementById('kofiPaymentCode').textContent=data.payment_code;help.style.display='block';document.getElementById('copyKofiCode').onclick=async()=>{try{await navigator.clipboard.writeText(data.payment_code);toast('Código copiado. Pégalo en el mensaje de Ko-fi.');}catch(e){toast('Selecciona y copia el código que aparece en pantalla.');}};help.scrollIntoView({behavior:'smooth',block:'center'});window.open(data.checkout_url,'_blank','noopener');toast('Código generado. Pégalo en el mensaje de tu aportación en Ko-fi.');}catch(e){toast('No se pudo iniciar Ko-fi: '+(e.message||'inténtalo de nuevo'));}finally{btn.disabled=false;btn.textContent='Activar Premium · 2 €';}};document.getElementById('createDuelBtn').onclick=createDuel;document.getElementById('acceptDuelBtn').onclick=acceptDuel;document.getElementById('loadReplayBtn').onclick=loadReplay;document.getElementById('replayPlayBtn').onclick=toggleReplay;document.getElementById('replayStepBtn').onclick=()=>{stopReplay();replayIndex=Math.min(replayPoints.length-1,replayIndex+1);renderReplay()};document.getElementById('replaySeek').oninput=e=>{stopReplay();replayIndex=Number(e.target.value);renderReplay()};document.getElementById('replayAsset').innerHTML=assets.map(a=>'<option value="'+a.s+'">'+a.s+'</option>').join('');document.getElementById('replayAsset').value='BTC';document.getElementById('saveJournal').onclick=saveJournalEntry;document.getElementById('saveGoal').onclick=saveTradingGoal;document.getElementById('createTournament').onclick=createPrivateTournament;
 document.getElementById('buyBtn').onclick=()=>trade('buy');
 document.getElementById('sellBtn').onclick=()=>trade('sell');
 document.getElementById('marketFilter').onchange=buildAssets;
@@ -610,7 +688,7 @@ document.getElementById('joinRoomBtn').onclick=joinRoom;
 document.getElementById('copyRoom').onclick=()=>{if(!lastRoomCode)return toast('Crea o selecciona una sala primero.');navigator.clipboard?.writeText(lastRoomCode).then(()=>toast('Código copiado')).catch(()=>toast('Código: '+lastRoomCode))};
 document.getElementById('resetBtn').textContent='Cerrar sesión';
 document.getElementById('resetBtn').onclick=()=>currentUser?db.auth.signOut():showModal();
-db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;connectRealtime(currentUser);if(session)hideModal();if(session&&_event==='SIGNED_IN'&&authCallbackPending){const provider=session.user?.app_metadata?.provider;history.replaceState({},document.title,window.location.pathname);setTimeout(()=>toast(provider==='google'?'¡Conexión con Google completada!':'¡Correo electrónico confirmado! Tu cuenta está activa.'),0)}queueMicrotask(()=>{loadData();loadRooms()})});
-(async()=>{const {data}=await db.auth.getSession();currentUser=data.session?.user||null;connectRealtime(currentUser);buildAssets();chart('AAPL');updateOrderFields();await refreshMarket(true);connectMarketStream();marketTimer=setInterval(()=>refreshMarket(false),30000);historyTimer=setInterval(async()=>{await refreshMarket(true);if(currentUser)loadTechnicalAnalysis(state.selected)},300000);leaderboardTimer=setInterval(()=>{refreshLeaderboard();refreshCommunityPanels()},120000);ordersTimer=setInterval(refreshOrders,15000);setInterval(()=>{if(currentUser)checkPriceAlerts()},10000);await loadData();await loadRooms()})();
+db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;connectRealtime(currentUser);if(session)hideModal();if(session&&_event==='SIGNED_IN'&&authCallbackPending){const provider=session.user?.app_metadata?.provider;history.replaceState({},document.title,window.location.pathname);setTimeout(()=>toast(provider==='google'?'¡Conexión con Google completada!':'¡Correo electrónico confirmado! Tu cuenta está activa.'),0)}queueMicrotask(()=>{loadData();loadRooms();loadDuels()})});
+(async()=>{const {data}=await db.auth.getSession();currentUser=data.session?.user||null;connectRealtime(currentUser);buildAssets();chart('AAPL');updateOrderFields();await refreshMarket(true);connectMarketStream();marketTimer=setInterval(()=>refreshMarket(false),30000);historyTimer=setInterval(async()=>{await refreshMarket(true);if(currentUser)loadTechnicalAnalysis(state.selected)},300000);leaderboardTimer=setInterval(()=>{refreshLeaderboard();refreshCommunityPanels()},120000);ordersTimer=setInterval(refreshOrders,15000);setInterval(()=>{if(currentUser)checkPriceAlerts()},10000);await loadData();await loadRooms();await loadDuels()})();
 </script>
 </body></html>
