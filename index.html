@@ -217,12 +217,16 @@ function toast(t){const el=document.getElementById('toast');el.textContent=t;el.
 function showModal(){document.getElementById('modal').style.display='grid'}
 function hideModal(){document.getElementById('modal').style.display='none'}
 function render(){
- const invested=totalMarketValue(),equity=Number(state.cash)+invested;
- document.getElementById('cash').textContent=fmt(state.cash);
+ const invested=totalMarketValue(),grossCash=Math.max(0,Number(state.cash)||0),bonus=Math.max(0,Number(state.excludedBonus)||0);
+ // El bonus se consume primero al operar: la parte aún presente en efectivo no se muestra.
+ const hiddenBonusCash=Math.min(grossCash,bonus),visibleCash=Math.max(0,grossCash-hiddenBonusCash);
+ const equity=grossCash+invested-bonus;
+ document.getElementById('cash').textContent=fmt(visibleCash);
+ document.getElementById('cash').parentElement.querySelector('small').textContent='Efectivo propio · bonus excluido';
  document.getElementById('invested').textContent=fmt(invested);
  document.querySelector('#invested').parentElement.querySelector('.label').textContent='VALOR ACTUAL DE ACTIVOS';
  document.getElementById('equity').textContent=fmt(equity);
- document.querySelector('#equity').parentElement.querySelector('.label').textContent='PATRIMONIO TOTAL';
+ document.querySelector('#equity').parentElement.querySelector('.label').textContent='PATRIMONIO SIN DINERO AÑADIDO';
  document.getElementById('rankValue').textContent=fmt(equity);
  const r=Number(state.frozenReturnPct)||0,frozenEur=Number(state.frozenReturnEur)||0,re=document.getElementById('return');
  re.textContent=(r>=0?'+':'')+r.toFixed(2).replace('.',',')+' %';
