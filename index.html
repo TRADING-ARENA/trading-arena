@@ -18,17 +18,58 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
 .modalback{position:fixed;inset:0;background:#030711c9;display:none;place-items:center;z-index:10;padding:18px}.modal{width:min(420px,100%);background:#121d2e;border:1px solid var(--line);border-radius:16px;padding:23px}.modal h2{margin:0 0 7px}.modal p{color:var(--muted);font-size:12px;line-height:1.5}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1b2b40;border:1px solid #3c587d;padding:11px 17px;border-radius:10px;display:none;z-index:20}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.main{grid-template-columns:1fr}.bottomgrid{grid-template-columns:1fr}.chartwrap{height:380px}}
 @media(max-width:560px){.shell{padding:15px}.top{padding:0 15px}.heading{align-items:start;gap:10px;flex-direction:column}.grid{gap:8px}.panel{padding:13px}.metric .value{font-size:20px}.chartwrap{height:330px}.topright .live{display:none}.table{font-size:10px}.table th,.table td{padding:9px 5px}}
-.watchbtn{padding:5px 8px;font-size:10px;margin-left:4px}.watchbtn.on{color:#ffd166;border-color:#8b7134}.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.chartline{width:100%;height:210px;display:block;background:#0b1220;border-radius:9px}.pill{display:inline-block;padding:4px 8px;border:1px solid var(--line);border-radius:20px;font-size:10px;color:var(--muted)}.alloc{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.donut{width:145px;height:145px;border-radius:50%;position:relative;flex:none}.donut:after{content:'';position:absolute;inset:30px;background:#111a29;border-radius:50%}.alloc-list{display:grid;gap:7px;flex:1;min-width:140px}.alloc-item{display:flex;justify-content:space-between;font-size:11px}.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.statbox{background:#0b1524;border:1px solid var(--line);border-radius:9px;padding:12px}.statbox b{display:block;font-size:18px;margin-top:5px}.indicatorgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.indicator{background:#0b1524;border:1px solid var(--line);border-radius:9px;padding:10px}.indicator b{display:block;font-size:16px;margin-top:4px}.followbtn{padding:5px 8px;font-size:10px}.league{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px;background:#0b1524}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}@media(max-width:700px){.mini-grid{grid-template-columns:1fr}.statgrid{grid-template-columns:repeat(2,1fr)}.indicatorgrid{grid-template-columns:1fr 1fr}}</style>
+.watchbtn{padding:5px 8px;font-size:10px;margin-left:4px}.watchbtn.on{color:#ffd166;border-color:#8b7134}.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.chartline{width:100%;height:210px;display:block;background:#0b1220;border-radius:9px}.pill{display:inline-block;padding:4px 8px;border:1px solid var(--line);border-radius:20px;font-size:10px;color:var(--muted)}.alloc{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.donut{width:145px;height:145px;border-radius:50%;position:relative;flex:none}.donut:after{content:'';position:absolute;inset:30px;background:#111a29;border-radius:50%}.alloc-list{display:grid;gap:7px;flex:1;min-width:140px}.alloc-item{display:flex;justify-content:space-between;font-size:11px}.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.statbox{background:#0b1524;border:1px solid var(--line);border-radius:9px;padding:12px}.statbox b{display:block;font-size:18px;margin-top:5px}.indicatorgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.indicator{background:#0b1524;border:1px solid var(--line);border-radius:9px;padding:10px}.indicator b{display:block;font-size:16px;margin-top:4px}.followbtn{padding:5px 8px;font-size:10px}.league{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px;background:#0b1524}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}@media(max-width:700px){.mini-grid{grid-template-columns:1fr}.statgrid{grid-template-columns:repeat(2,1fr)}.indicatorgrid{grid-template-columns:1fr 1fr}}
+/* GAMER ARENA visual refresh */
+:root{--bg:#080512;--panel:#100b20;--panel2:#0b0717;--line:#4a1b78;--muted:#b7a8d1;--text:#fbf7ff;--green:#32f3a2;--red:#ff557f;--blue:#a855f7;--arena-gold:#ffd34e;--arena-pink:#ed35ff}
+body{background:radial-gradient(ellipse at 12% 0%,#38105c 0,transparent 34%),radial-gradient(ellipse at 90% 18%,#24105b 0,transparent 35%),linear-gradient(145deg,#07040f,#10071d 52%,#080512);color:var(--text)}
+.top{background:rgba(9,5,20,.94);border-bottom:1px solid #6b28a0;box-shadow:0 5px 28px #a020ff18}
+.brandlock{display:flex;align-items:center;gap:10px}.brandcrown{font-size:30px;color:var(--arena-gold);text-shadow:0 0 16px #ffbd38aa}.brand{font-size:18px;letter-spacing:1.3px}.brand b{color:#e879ff;text-shadow:0 0 14px #c026ff88}.subbrand{color:#bda7df;letter-spacing:1.4px}
+.avatar{background:linear-gradient(145deg,#54218c,#1b0e37);border:1px solid #c45cff;color:#fff;box-shadow:0 0 14px #b22cff55}
+.shell{max-width:1500px}
+.quicknav{background:rgba(10,5,22,.96);border-bottom:1px solid #63258e;box-shadow:0 8px 26px #05000c99}
+.quicknav a{background:linear-gradient(145deg,#1b1030,#11091f);border:1px solid #43205e;color:#e5d7f8;border-radius:9px;transition:.18s}
+.quicknav a:hover,.quicknav a:focus{border-color:#ed5cff;color:#fff;background:linear-gradient(120deg,#7020a5,#35105d);box-shadow:0 0 15px #c026ff55}
+.arena-strip{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 18px;padding:17px 22px;border:1px solid #7831aa;border-radius:15px;background:linear-gradient(105deg,#1b0d32 0%,#28104a 48%,#100a25 100%);box-shadow:inset 0 0 28px #9d28ff17,0 0 22px #8d22cf22;position:relative;overflow:hidden}
+.arena-strip:after{content:"";position:absolute;width:220px;height:220px;right:9%;top:-150px;border-radius:50%;background:#c026ff33;filter:blur(30px)}
+.arena-strip>div:first-child{display:grid;gap:4px;position:relative;z-index:1}.arena-kicker{font-size:9px;letter-spacing:2.4px;color:#e879ff;font-weight:900}.arena-strip strong{font-size:18px}.arena-strip small{font-size:11px;color:#c7b5df}
+.arena-emblem{display:grid;place-items:center;min-width:70px;color:var(--arena-gold);font-size:33px;text-shadow:0 0 18px #ffbd38aa;position:relative;z-index:1}.arena-emblem span{font-size:9px;letter-spacing:2px;font-weight:900;color:#ffe7a0}
+.heading h1{letter-spacing:-.7px}.eyebrow{color:#e879ff;letter-spacing:2.2px}
+.panel{background:linear-gradient(145deg,rgba(25,14,43,.97),rgba(12,8,25,.98));border:1px solid #48216a;box-shadow:inset 0 1px 0 #ffffff09,0 7px 22px #05000d55;transition:border-color .2s,box-shadow .2s}
+.panel:hover{border-color:#7136a0}
+.metric{position:relative;overflow:hidden}.metric:after{content:"";position:absolute;right:-28px;top:-35px;width:95px;height:95px;border-radius:50%;background:#a020ff18;filter:blur(15px);pointer-events:none}
+.metric .label{color:#bfa9db;letter-spacing:1px;font-weight:750}.metric .value{color:#fff;text-shadow:0 0 16px #a020ff22}
+.metric:nth-child(1){border-color:#8b42bd}.metric:nth-child(1) .value{color:#fff1b8}
+.metric:nth-child(4) .value{color:#48f2ae}
+button{background:linear-gradient(145deg,#26123e,#160d29);border-color:#60318a;transition:filter .15s,transform .15s,box-shadow .15s}
+button:hover{border-color:#df67ff;box-shadow:0 0 14px #b72bff44;filter:brightness(1.12)}
+button.primary{background:linear-gradient(110deg,#a51fe2,#6d28c7);border-color:#e05aff;color:#fff;box-shadow:0 0 15px #a020ff55}
+button.danger{background:linear-gradient(110deg,#64142e,#321022);border-color:#a92d60;color:#ffb1c6}
+input,select{background:#0b0717;border-color:#482263}
+input:focus,select:focus{border-color:#d45cff;box-shadow:0 0 0 2px #c026ff20}
+.chartwrap,.chartline{background:#090513;border:1px solid #35154f}
+.symbolrow .chip,.chip{background:#140b24;border-color:#4b2868;color:#d9c6f2}
+.chip.active{border-color:#e879ff;color:#f4c9ff;background:#321044}
+.sectionhead h2{color:#fff4ff}.table th{color:#c4addd;border-bottom-color:#51256e}.table td{border-bottom-color:#2b183d}
+.statbox,.indicator,.league{background:linear-gradient(145deg,#190f2b,#0d0819);border-color:#482263}
+.notice{background:#261a0b;border-color:#8c6423;color:#ffe2a0}
+.pill{border-color:#65318b;color:#d8b8f5}
+.modal{background:#160d27;border-color:#7136a0}.toast{background:#24113a;border-color:#a747d5;box-shadow:0 0 20px #a020ff44}
+#clasificacion .sectionhead h2,#salas .sectionhead h2{color:#ffe18a}
+#clasificacion .league{border-color:#8a6427;background:linear-gradient(120deg,#241a0b,#160d25)}
+@media(max-width:560px){.arena-strip{padding:13px 15px}.arena-strip strong{font-size:15px}.arena-emblem{font-size:27px}.brand{font-size:15px}.subbrand{font-size:8px;letter-spacing:1px}}
+
+</style>
 </head>
 <body>
 <header class="top">
- <div><div class="brand">TRADING <b>ARENA</b></div><div class="subbrand">SIMULADOR VIRTUAL • ACCIONES Y CRIPTO</div></div>
+ <div class="brandlock"><div class="brandcrown">♛</div><div><div class="brand">TRADING <b>ARENA</b></div><div class="subbrand">COMPETICIÓN DE MERCADOS VIRTUALES</div></div></div>
  <div class="topright"><span class="live">● MERCADOS EN DIRECTO EN EL GRÁFICO</span><button id="loginBtn" type="button" onclick="document.getElementById('modal').style.display='grid'">Iniciar sesión</button><div class="avatar" id="avatar">?</div></div>
 </header>
 <main class="shell" id="inicio">
  <nav class="quicknav" aria-label="Acceso rápido a secciones">
   <a href="#inicio">Inicio</a><a href="#grafico">Gráfico</a><a href="#operar">Comprar / vender</a><a href="#posiciones">Posiciones</a><a href="#operaciones">Operaciones</a><a href="#venta">Venta de acciones</a><a href="#ordenes">Órdenes</a><a href="#clasificacion">Clasificación</a><a href="#salas">Salas</a><a href="#estadisticas">Estadísticas</a><a href="#favoritos">Favoritos</a><a href="#movimientos">Movimientos</a><a href="#evolucion">Evolución</a><a href="#distribucion">Cartera</a><a href="#semanal">Liga semanal</a><a href="#comunidad">Comunidad</a><a href="#alertas">Alertas</a><a href="#chat">Chat</a><a href="#noticias">Noticias</a><a href="#calendario">Calendario</a><a href="#historial">Historial completo</a>
  </nav>
+ <div class="arena-strip"><div><span class="arena-kicker">TRADING ARENA · LIVE</span><strong>La competición empieza aquí</strong><small>Analiza el mercado · Opera · Sube en la clasificación</small></div><div class="arena-emblem">♛<span>ARENA</span></div></div>
  <div class="heading"><div><div class="eyebrow">PANEL DE CONTROL</div><h1>Tu cartera de inversión</h1><div class="muted" style="margin-top:5px;font-size:12px">Compite, invierte y aprende. Sin dinero real.</div></div><button id="resetBtn">↻ Reiniciar simulación</button></div>
  <div class="grid">
   <div class="panel metric"><div class="label">PATRIMONIO TOTAL</div><div class="value" id="equity">1.000,00 €</div><small id="equitySub">Capital inicial</small></div>
