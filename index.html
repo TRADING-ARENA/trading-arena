@@ -268,7 +268,7 @@ async function loadData(){
   db.rpc('get_public_traders'),
   db.from('trader_follows').select('follower_id,followed_username')
  ]);
- state.snapshots=sn.data||[];window.publicTraderRows=pt.data||[];state.following=(fo.data||[]).filter(x=>x.follower_id===currentUser.id).map(x=>x.followed_username);renderHistoryChart();renderWeeklyRank(wr.data||[]);renderPublicTraders(pt.data||[],fo.data||[]);renderPersonalStats();
+ state.snapshots=sn.data||[];window.publicTraderRows=pt.data||[];state.following=(fo.data||[]).filter(x=>x.follower_id===currentUser.id).map(x=>x.followed_username);renderHistoryChart();renderWeeklyRank(wr.data||[]);renderPublicTraders(pt.data||[],fo.data||[]);renderPersonalStats();await refreshLeaderboard();
 }
 
 function renderAllocation(){
@@ -361,7 +361,7 @@ async function loadMarketMovers(){
  el.innerHTML=data.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+fmt(x.price_eur)+'</td><td class="'+(Number(x.change_pct)>=0?'positive':'negative')+'">'+(Number(x.change_pct)>0?'+':'')+Number(x.change_pct).toFixed(2).replace('.',',')+' %</td></tr>').join('');
 }
 
-async function refreshLeaderboard(){if(!currentUser)return;try{const equity=Number(state.cash)+totalMarketValue();if(Number.isFinite(equity)&&equity>=0)await db.rpc('record_portfolio_snapshot',{p_equity:equity});const {data,error}=await db.rpc('get_leaderboard');if(error)throw error;renderLeaderboard(data||[]);const label=document.querySelector('#clasificacion .sectionhead .muted');if(label)label.textContent='Patrimonio computable · sin bonificaciones · actualización cada 2 minutos · '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}catch(e){console.warn('No se pudo actualizar la clasificación',e)}}
+async function refreshLeaderboard(){if(!currentUser)return;try{const equity=Number(state.cash)+totalMarketValue();if(Number.isFinite(equity)&&equity>=0)await db.rpc('record_portfolio_snapshot',{p_equity:equity});const {data,error}=await db.rpc('get_leaderboard');if(error)throw error;renderLeaderboard(data||[]);const label=document.querySelector('#clasificacion .sectionhead .muted');if(label)label.textContent='Efectivo + valor actual de activos · bonus manual excluido · actualización cada 2 minutos · '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}catch(e){console.warn('No se pudo actualizar la clasificación',e)}}
 function renderLeaderboard(rows){
  const body=document.querySelector('#rankValue')?.closest('tbody');if(!body)return;
  body.innerHTML=rows.length?rows.slice(0,10).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.username)}${r.username===state.user?' (tú)':''}</td><td>${fmt(r.net_worth)}</td></tr>`).join(''):'<tr><td class="empty" colspan="3">Todavía no hay jugadores.</td></tr>';
