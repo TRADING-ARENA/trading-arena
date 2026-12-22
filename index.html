@@ -22,7 +22,7 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
 </head>
 <body>
 <header class="top">
- <div><div class="brand">TRADING <b>ARENA</b></div><div class="subbrand">VIRTUAL MARKET • REAL MARKETS</div></div>
+ <div><div class="brand">TRADING <b>ARENA</b></div><div class="subbrand">SIMULADOR VIRTUAL • ACCIONES Y CRIPTO</div></div>
  <div class="topright"><span class="live">● MERCADOS EN DIRECTO EN EL GRÁFICO</span><button id="loginBtn">Iniciar sesión</button><div class="avatar" id="avatar">?</div></div>
 </header>
 <main class="shell">
@@ -48,8 +48,8 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
    <div class="field"><label>CANTIDAD</label><input id="quantity" type="number" min="0.000001" step="any" placeholder="Ej. 0,25"></div>
    <div class="field"><label>IMPORTE ESTIMADO</label><div id="estimate" style="font-size:20px;font-weight:800">0,00 €</div></div>
    <div class="tradeactions"><button class="primary" id="buyBtn">Comprar</button><button class="danger" id="sellBtn">Vender</button></div>
-   <p class="hint">En criptomonedas, el precio se obtiene automáticamente de Binance Spot. El servidor vuelve a consultarlo al ejecutar cada orden; no puedes enviar un precio manual. Las acciones aún no permiten operar.</p>
-   <div class="notice">⚠️ Simulador educativo. No ejecuta órdenes reales. Las cotizaciones cripto se consultan automáticamente cada 5 minutos. Simulación sin comisiones ni deslizamiento.</div>
+   <p class="hint">Criptomonedas: cotización de Binance Spot. Acciones: precio totalmente simulado, generado en el servidor y no basado en el mercado real. El servidor calcula el precio al confirmar cada orden; no puedes enviar un precio manual.</p>
+   <div class="notice">⚠️ Simulador educativo: no ejecuta órdenes reales. Las acciones usan precios sintéticos simulados que no representan precios reales ni siguen el mercado. Las criptomonedas usan Binance Spot. Sin comisiones ni deslizamiento.</div>
   </aside>
  </div>
  <div class="bottomgrid section">
@@ -60,7 +60,7 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
   <section class="panel"><div class="sectionhead"><h2>🏆 Clasificación</h2><span class="muted" style="font-size:11px">Clasificación global</span></div><table class="table"><thead><tr><th>#</th><th>JUGADOR</th><th>PATRIMONIO</th></tr></thead><tbody><tr><td>1</td><td>Tu cuenta</td><td id="rankValue">1.000,00 €</td></tr><tr><td>—</td><td class="muted">Invita amigos para competir</td><td>—</td></tr></tbody></table></section>
   <section class="panel"><div class="sectionhead"><h2>👥 Jugar con amigos</h2></div><p class="muted" style="font-size:12px;line-height:1.6">Compite con otros jugadores. Tus salas solo son visibles para sus participantes.</p><div class="field"><label>CÓDIGO DE SALA</label><input id="roomName" placeholder="Nombre de la sala" maxlength="40"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button id="createRoomBtn">Crear sala</button><button id="copyRoom">Copiar último código</button></div><div class="field"><label>UNIRSE CON CÓDIGO</label><input id="joinCode" maxlength="8" placeholder="8 caracteres"></div><button id="joinRoomBtn" style="width:100%">Unirse a sala</button><div id="roomStatus" class="hint" style="margin-top:10px">Inicia sesión para ver tus salas.</div></section>
  </div>
- <div class="notice">Las cuentas, el efectivo virtual, las posiciones y el historial se guardan en Supabase. Los gráficos proceden de TradingView. Las operaciones cripto usan una cotización nueva obtenida en el servidor al confirmar la orden. Las acciones se habilitarán al conectar un proveedor autorizado.</div>
+ <div class="notice">Las cuentas, el efectivo virtual, las posiciones y el historial se guardan en Supabase. Los gráficos proceden de TradingView y pueden mostrar datos de mercado distintos del precio simulado usado para operar con acciones. Las acciones usan precios simulados; las criptomonedas usan cotizaciones de Binance Spot.</div>
 </main>
 <div class="modalback" id="modal"><div class="modal"><div class="eyebrow">CUENTA DE JUGADOR</div><h2>Bienvenido a Trading Arena</h2><p>Regístrate o inicia sesión para guardar tu cartera y competir desde cualquier dispositivo.</p><div class="field"><label>NOMBRE DE JUGADOR (SOLO AL REGISTRARTE)</label><input id="username" maxlength="24" placeholder="Tu nombre de jugador"></div><div class="field"><label>CORREO ELECTRÓNICO</label><input id="email" type="email" autocomplete="email" placeholder="tu@email.com"></div><div class="field"><label>CONTRASEÑA</label><input id="password" type="password" autocomplete="current-password" placeholder="Mínimo 8 caracteres"></div><button class="primary" style="width:100%" id="signInBtn">Iniciar sesión</button><button style="width:100%;margin-top:8px" id="signUpBtn">Crear cuenta</button><button style="width:100%;margin-top:8px" id="closeModal">Cancelar</button></div></div>
 <div class="toast" id="toast"></div>
@@ -134,16 +134,15 @@ function buildAssets(){
  document.getElementById('tradeAsset').innerHTML=assets.map(a=>`<option value="${a.s}">${a.n} (${a.s})</option>`).join('');
  document.getElementById('tradeAsset').value=state.selected;
 }
-function updateMarketUI(){const s=document.getElementById('tradeAsset').value,a=asset(s),q=marketQuotes[s],pe=document.getElementById('marketPrice'),ue=document.getElementById('marketUpdated');if(a.t!=='crypto'){pe.textContent='Pendiente de proveedor autorizado';ue.textContent='Las acciones todavía no están habilitadas para operar.'}else if(q&&Number(q.price_eur)>0){pe.textContent=fmt(q.price_eur);ue.textContent='Binance Spot · '+(marketUpdatedAt?new Date(marketUpdatedAt).toLocaleTimeString('es-ES'):'actualizado')+' · cada 5 min'}else{pe.textContent='Cotización no disponible';ue.textContent='No se permite operar sin cotización válida.'}estimate()}
-async function refreshMarket(){try{const r=await fetch(MARKET_FN,{cache:'no-store'});if(!r.ok)throw new Error('Proveedor no disponible');const d=await r.json();marketQuotes=d.quotes||{};marketUpdatedAt=d.updated_at||new Date().toISOString();updateMarketUI()}catch(e){document.getElementById('marketPrice').textContent='Cotización no disponible';document.getElementById('marketUpdated').textContent='No se ha podido actualizar. Inténtalo más tarde.'}}
-function estimate(){const s=document.getElementById('tradeAsset').value,a=asset(s),q=Number(document.getElementById('quantity').value)||0,p=Number(marketQuotes[s]?.price_eur)||0;document.getElementById('estimate').textContent=a.t==='crypto'&&p>0?fmt(p*q):'—'}
+function updateMarketUI(){const s=document.getElementById('tradeAsset').value,a=asset(s),q=marketQuotes[s],pe=document.getElementById('marketPrice'),ue=document.getElementById('marketUpdated');if(q&&Number(q.price_eur)>0){pe.textContent=fmt(q.price_eur);ue.textContent=a.t==='stock'?'PRECIO SIMULADO · no representa el mercado real':'Binance Spot · '+(marketUpdatedAt?new Date(marketUpdatedAt).toLocaleTimeString('es-ES'):'actualizado')+' · cada 5 min'}else{pe.textContent='Cotización no disponible';ue.textContent='No se permite operar sin cotización válida.'}estimate()}
+async function refreshMarket(){try{const r=await fetch(MARKET_FN,{cache:'no-store'});if(!r.ok)throw new Error('Proveedor no disponible');const d=await r.json();marketQuotes={...(d.quotes||{}),...(d.stock_quotes||{})};marketUpdatedAt=d.updated_at||new Date().toISOString();updateMarketUI()}catch(e){document.getElementById('marketPrice').textContent='Cotización no disponible';document.getElementById('marketUpdated').textContent='No se ha podido actualizar. Inténtalo más tarde.'}}
+function estimate(){const s=document.getElementById('tradeAsset').value,q=Number(document.getElementById('quantity').value)||0,p=Number(marketQuotes[s]?.price_eur)||0;document.getElementById('estimate').textContent=p>0?fmt(p*q):'—'}
 async function trade(side){
  if(!currentUser)return showModal();
  const symbol=document.getElementById('tradeAsset').value,a=asset(symbol),quantity=Number(document.getElementById('quantity').value);
- if(a.t!=='crypto')return toast('Las acciones se habilitarán cuando se conecte un proveedor autorizado.');
  if(!Number.isFinite(quantity)||quantity<=0)return toast('Introduce una cantidad válida.');
  const {data:sd}=await db.auth.getSession(),token=sd.session?.access_token;if(!token)return toast('Tu sesión ha caducado. Inicia sesión de nuevo.');
- try{const response=await fetch(MARKET_FN,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'apikey':SUPABASE_KEY},body:JSON.stringify({symbol,side,quantity})});const result=await response.json();if(!response.ok||!result.success)return toast('Operación no realizada: '+(result.error||'Error del proveedor'));await loadData();await refreshMarket();toast((side==='buy'?'Compra':'Venta')+' virtual realizada a '+fmt(result.quote.price_eur))}catch(e){toast('No se pudo conectar con el proveedor de cotizaciones.')}
+ try{const response=await fetch(MARKET_FN,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'apikey':SUPABASE_KEY},body:JSON.stringify({symbol,side,quantity})});const result=await response.json();if(!response.ok||!result.success)return toast('Operación no realizada: '+(result.error||'Error del proveedor'));await loadData();await refreshMarket();toast((side==='buy'?'Compra':'Venta')+' virtual realizada a '+fmt(result.quote.price_eur)+(result.quote.simulated?' · precio simulado':''))}catch(e){toast('No se pudo conectar con el proveedor de cotizaciones.')}
 }
 async function authAction(mode){
  const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value,username=document.getElementById('username').value.trim();
