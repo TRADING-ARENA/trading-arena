@@ -134,7 +134,7 @@ function render(){
  document.getElementById('positionCount').textContent=rows.length+' activos';
  document.getElementById('positions').innerHTML=rows.length?rows.map(([s,p])=>{const current=Number(marketQuotes[s]?.price_eur)||Number(p.avg),value=Number(p.qty)*current,pnl=(current-Number(p.avg))*Number(p.qty),pct=Number(p.avg)>0?(current/Number(p.avg)-1)*100:0,cls=pnl>0?'positive':pnl<0?'negative':'muted';return `<tr><td class="asset">${esc(asset(s).n)}<small>${esc(s)}</small></td><td>${num(p.qty)}</td><td>${fmt(p.avg)}</td><td>${fmt(value)}</td><td class="${cls}"><b>${pnl>0?'+':''}${fmt(pnl)}</b><small class="${cls}">${pct>0?'+':''}${pct.toFixed(2).replace('.',',')} %</small></td></tr>`}).join(''):'<tr><td class="empty" colspan="5">Todavía no tienes inversiones.</td></tr>';
  document.getElementById('history').innerHTML=state.history.length?state.history.slice(0,7).map(h=>`<tr><td class="${h.side==='buy'?'positive':'negative'}">${h.side==='buy'?'COMPRA':'VENTA'}</td><td>${esc(h.symbol)}</td><td>${fmt(h.total)}</td></tr>`).join(''):'<tr><td class="empty" colspan="3">No hay operaciones todavía.</td></tr>';
- updateSellPanel();
+ updateSellPanel();renderAllocation();
 }
 async function loadData(){
  if(!currentUser){state=blank();render();renderLeaderboard([]);renderWatchlist();renderHistoryChart();renderWeeklyRank([]);renderPublicTraders([]);return}
@@ -162,6 +162,58 @@ async function loadData(){
  ]);
  state.snapshots=sn.data||[];renderHistoryChart();renderWeeklyRank(wr.data||[]);renderPublicTraders(pt.data||[]);
 }
+
+function renderAllocation(){
+ const el=document.getElementById('allocation');if(!el)return;
+ const rows=Object.entries(state.positions).map(([symbol,p])=>({symbol,value:Number(p.qty)*(Number(marketQuotes[symbol]?.price_eur)||Number(p.avg))})).filter(x=>x.value>0).sort((a,b)=>b.value-a.value);
+ const total=rows.reduce((a,x)=>a+x.value,0);if(!rows.length||!total){el.innerHTML='<div class="muted">Aún no tienes activos en cartera.</div>';return}
+ const palette=['#21c58e','#6c9cff','#ffb86b','#9b8cff','#ff667a','#42c6d6','#b7d36b','#d68cff'];let cursor=0;
+ const stops=rows.map((x,i)=>{const a=cursor;cursor+=x.value/total*100;return palette[i%palette.length]+' '+a+'% '+cursor+'%'}).join(',');
+ el.innerHTML='<div class="donut" style="background:conic-gradient('+stops+')"></div><div class="alloc-list">'+rows.map((x,i)=>'<div class="alloc-item"><span><i class="dot" style="background:'+palette[i%palette.length]+'"></i>'+esc(x.symbol)+'</span><b>'+((x.value/total)*100).toFixed(1).replace('.',',')+' %</b></div>').join('')+'<div class="hint">Total invertido: '+fmt(total)+'</div></div>';
+}
+function renderWatchlist(){
+ const el=document.getElementById('watchlist');if(!el)return;
+ if(!currentUser){el.innerHTML='<span class="muted">Inicia sesión para guardar favoritos.</span>';return}
+ el.innerHTML=state.favorites.length?state.favorites.map(s=>'<button class="chip" data-watch="'+esc(s)+'">'+esc(s)+' · '+fmt(marketQuotes[s]?.price_eur||0)+'</button>').join(''):'<span class="muted">Aún no has guardado favoritos.</span>';
+ el.querySelectorAll('[data-watch]').forEach(b=>b.onclick=()=>{chart(b.dataset.watch);buildAssets()});
+}
+async function toggleFavorite(symbol){
+ if(!currentUser)return showModal();
+ if(state.favorites.includes(symbol)){const {error}=await db.from('watchlist').delete().eq('user_id',currentUser.id).eq('symbol',symbol);if(error)return toast(error.message);state.favorites=state.favorites.filter(x=>x!==symbol)}
+ else{const {error}=await db.from('watchlist').insert({user_id:currentUser.id,symbol});if(error)return toast(error.message);state.favorites.push(symbol)}
+ renderWatchlist();buildAssets();
+}
+function renderHistoryChart(){
+ const el=document.getElementById('historyChart');if(!el)return;
+ const range=document.getElementById('historyRange')?.value||'7',now=Date.now(),cut=range==='all'?0:now-Number(range)*86400000;
+ const points=state.snapshots.filter(x=>new Date(x.captured_at).getTime()>=cut);
+ if(points.length<2){el.innerHTML='<div class="empty">Necesitamos al menos dos registros para dibujar la evolución. Vuelve más tarde.</div>';return}
+ const vals=points.map(x=>Number(x.equity)),min=Math.min(...vals),max=Math.max(...vals),span=max-min||1,w=620,h=190,pad=12;
+ const coords=vals.map((v,i)=>[pad+i/(vals.length-1)*(w-pad*2),h-pad-(v-min)/span*(h-pad*2)]);
+ const path=coords.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+ el.innerHTML='<svg class="chartline" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><path d="'+path+'" fill="none" stroke="#21c58e" stroke-width="3" vector-effect="non-scaling-stroke"/><text x="12" y="17" fill="#91a0b7" font-size="10">'+fmt(max)+'</text><text x="12" y="'+(h-5)+'" fill="#91a0b7" font-size="10">'+fmt(min)+'</text></svg><div class="hint">'+points.length+' muestras · inicio '+new Date(points[0].captured_at).toLocaleString('es-ES')+' · último '+fmt(vals[vals.length-1])+'</div>';
+}
+function renderFullHistory(){
+ const el=document.getElementById('fullHistory');if(!el)return;
+ el.innerHTML=state.history.length?state.history.map(h=>'<tr><td>'+new Date(h.created_at).toLocaleString('es-ES')+'</td><td class="'+(h.side==='buy'?'positive':'negative')+'">'+(h.side==='buy'?'COMPRA':'VENTA')+'</td><td>'+esc(h.symbol)+'</td><td>'+num(h.quantity)+'</td><td>'+fmt(h.price)+'</td><td>'+fmt(h.total)+'</td></tr>').join(''):'<tr><td class="empty" colspan="6">No hay operaciones todavía.</td></tr>';
+}
+function renderWeeklyRank(rows){
+ const el=document.getElementById('weeklyRank');if(!el)return;
+ el.innerHTML=rows.length?rows.slice(0,10).map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.username)+(r.username===state.user?' (tú)':'')+'</td><td class="'+(Number(r.weekly_return)>=0?'positive':'negative')+'">'+(Number(r.weekly_return)>0?'+':'')+Number(r.weekly_return).toFixed(2).replace('.',',')+' %</td></tr>').join(''):'<tr><td class="empty" colspan="3">Aún no hay suficientes registros esta semana.</td></tr>';
+}
+function renderPublicTraders(rows){
+ const el=document.getElementById('publicTraders');if(!el)return;
+ el.innerHTML=rows.length?rows.map(r=>'<tr><td><b>'+esc(r.username)+'</b></td><td>'+Number(r.trade_count)+'</td><td>'+Number(r.asset_count)+'</td><td>'+fmt(r.net_worth)+'</td></tr>').join(''):'<tr><td class="empty" colspan="4">Todavía no hay perfiles.</td></tr>';
+}
+async function loadMarketMovers(){
+ const el=document.getElementById('movers');if(!el)return;
+ const {data,error}=await db.from('market_price_history').select('symbol,price_eur,captured_at').gte('captured_at',new Date(Date.now()-86400000).toISOString()).order('captured_at',{ascending:true}).limit(10000);
+ if(error||!data?.length){el.innerHTML='<tr><td class="empty" colspan="3">Recopilando histórico de mercado.</td></tr>';return}
+ const grouped={};data.forEach(x=>(grouped[x.symbol]??=[]).push(x));
+ const rows=Object.entries(grouped).filter(([,a])=>a.length>1).map(([symbol,a])=>({symbol,price:Number(a[a.length-1].price_eur),change:(Number(a[a.length-1].price_eur)/Number(a[0].price_eur)-1)*100})).sort((a,b)=>Math.abs(b.change)-Math.abs(a.change)).slice(0,8);
+ el.innerHTML=rows.length?rows.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+fmt(x.price)+'</td><td class="'+(x.change>=0?'positive':'negative')+'">'+(x.change>0?'+':'')+x.change.toFixed(2).replace('.',',')+' %</td></tr>').join(''):'<tr><td class="empty" colspan="3">Aún no hay variaciones suficientes.</td></tr>';
+}
+
 function renderLeaderboard(rows){
  const body=document.querySelector('#rankValue')?.closest('tbody');
  if(!body)return;
@@ -175,8 +227,8 @@ function chart(s){
 }
 function buildAssets(){
  const filter=document.getElementById('marketFilter').value,list=assets.filter(a=>filter==='all'||a.t===filter);
- document.getElementById('symbols').innerHTML=list.map(a=>`<button class="chip ${state.selected===a.s?'active':''}" data-sym="${a.s}">${a.s}</button>`).join('');
- document.querySelectorAll('[data-sym]').forEach(b=>b.onclick=()=>{chart(b.dataset.sym);buildAssets()});
+ document.getElementById('symbols').innerHTML=list.map(a=>`<button class="chip ${state.selected===a.s?'active':''}" data-sym="${a.s}">${a.s}</button><button class="watchbtn ${state.favorites.includes(a.s)?'on':''}" data-fav="${a.s}" title="Guardar favorito">${state.favorites.includes(a.s)?'★':'☆'}</button>`).join('');
+ document.querySelectorAll('[data-sym]').forEach(b=>b.onclick=()=>{chart(b.dataset.sym);buildAssets()});document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>toggleFavorite(b.dataset.fav));
  document.getElementById('tradeAsset').innerHTML=assets.map(a=>`<option value="${a.s}">${a.n} (${a.s})</option>`).join('');
  document.getElementById('tradeAsset').value=state.selected;
 }
@@ -238,7 +290,7 @@ async function joinRoom(){
  if(error)return toast(error.message);
  await loadRooms();toast('Te has unido a la sala.');
 }
-document.getElementById('quantity').addEventListener('input',estimate);
+document.getElementById('quantity').addEventListener('input',estimate);document.getElementById('historyRange').addEventListener('change',renderHistoryChart);
 document.getElementById('sellStock').addEventListener('change',()=>{document.getElementById('sellQuantity').value='';updateSellPanel()});
 document.getElementById('sellQuantity').addEventListener('input',updateSellPanel);
 document.getElementById('sellStockBtn').onclick=()=>{const s=document.getElementById('sellStock').value,q=Number(document.getElementById('sellQuantity').value),held=Number(state.positions[s]?.qty)||0;if(!s)return toast('No tienes acciones para vender.');if(!Number.isFinite(q)||q<=0)return toast('Introduce una cantidad válida.');if(q>held+1e-10)return toast('No puedes vender más acciones de las que tienes.');document.getElementById('tradeAsset').value=s;document.getElementById('quantity').value=String(q);trade('sell')};
