@@ -10,7 +10,7 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
 .top{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;background:#0b1220eF;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
 .brand{font-size:17px;font-weight:900;letter-spacing:1.6px}.brand b{color:var(--green)}.subbrand{font-size:10px;color:var(--muted);letter-spacing:1.8px;margin-top:3px}
 .topright{display:flex;align-items:center;gap:12px}.live{color:var(--green);font-size:11px}.avatar{width:32px;height:32px;border-radius:50%;background:#21385a;display:grid;place-items:center;font-weight:800}
-.shell{max-width:1450px;margin:auto;padding:24px}.heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:20px}.eyebrow{color:var(--green);font-size:10px;letter-spacing:2px;font-weight:800}.heading h1{font-size:25px;margin:6px 0 0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.panel{background:linear-gradient(145deg,#131e30,#0f1725);border:1px solid var(--line);border-radius:13px;padding:17px;min-width:0}.metric .label{font-size:11px;color:var(--muted)}.metric .value{font-size:25px;font-weight:800;letter-spacing:-.7px;margin:9px 0 4px}.positive{color:var(--green)}.negative{color:var(--red)}.metric small{font-size:11px;color:var(--muted)}
+.shell{max-width:1450px;margin:auto;padding:24px}.quicknav{position:sticky;top:68px;z-index:4;display:flex;align-items:center;gap:7px;overflow-x:auto;white-space:nowrap;padding:9px 10px;margin:-24px -24px 18px;background:#0b1220f2;border-bottom:1px solid var(--line);backdrop-filter:blur(14px);scrollbar-width:thin}.quicknav a{display:inline-flex;align-items:center;text-decoration:none;color:#c5d2e5;background:#142137;border:1px solid #293b56;border-radius:8px;padding:8px 11px;font-size:11px;font-weight:700;flex:0 0 auto}.quicknav a:hover,.quicknav a:focus{border-color:var(--green);color:var(--green)}html{scroll-behavior:smooth;scroll-padding-top:145px}[id]{scroll-margin-top:145px}.heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:20px}.eyebrow{color:var(--green);font-size:10px;letter-spacing:2px;font-weight:800}.heading h1{font-size:25px;margin:6px 0 0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.panel{background:linear-gradient(145deg,#131e30,#0f1725);border:1px solid var(--line);border-radius:13px;padding:17px;min-width:0}.metric .label{font-size:11px;color:var(--muted)}.metric .value{font-size:25px;font-weight:800;letter-spacing:-.7px;margin:9px 0 4px}.positive{color:var(--green)}.negative{color:var(--red)}.metric small{font-size:11px;color:var(--muted)}
 .main{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(300px,.85fr);gap:14px;margin-top:14px}.charthead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}.symbol{font-size:20px;font-weight:800}.chartwrap{height:440px;overflow:hidden;border-radius:9px;background:#0b1220}.chartwrap iframe{width:100%;height:100%;border:0}.symbolrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chip{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#0c1523;color:#b9c7dc;font-size:11px}.chip.active{border-color:var(--green);color:var(--green);background:#10271f}
 .tradegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}.field label{font-size:11px;color:var(--muted)}input,select{width:100%;background:#091321;border:1px solid var(--line);border-radius:8px;padding:11px;color:var(--text);outline:none}input:focus,select:focus{border-color:var(--blue)}.hint{font-size:10px;color:var(--muted);line-height:1.5}.tradeactions{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:8px;margin-top:14px}.tradeactions button{padding-left:7px;padding-right:7px;font-size:11px}
 .section{margin-top:14px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.sectionhead h2{font-size:15px;margin:0}.table{width:100%;border-collapse:collapse;font-size:12px}.table th{text-align:left;color:var(--muted);font-weight:600;padding:11px 8px;border-bottom:1px solid var(--line)}.table td{padding:12px 8px;border-bottom:1px solid #1b293c}.table tr:last-child td{border-bottom:0}.asset{font-weight:750}.asset small{display:block;color:var(--muted);font-weight:400;margin-top:3px}.empty{text-align:center;color:var(--muted);padding:24px!important}
@@ -25,7 +25,10 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
  <div><div class="brand">TRADING <b>ARENA</b></div><div class="subbrand">SIMULADOR VIRTUAL • ACCIONES Y CRIPTO</div></div>
  <div class="topright"><span class="live">● MERCADOS EN DIRECTO EN EL GRÁFICO</span><button id="loginBtn">Iniciar sesión</button><div class="avatar" id="avatar">?</div></div>
 </header>
-<main class="shell">
+<main class="shell" id="inicio">
+ <nav class="quicknav" aria-label="Acceso rápido a secciones">
+  <a href="#inicio">Inicio</a><a href="#grafico">Gráfico</a><a href="#operar">Comprar / vender</a><a href="#posiciones">Posiciones</a><a href="#operaciones">Operaciones</a><a href="#venta">Venta de acciones</a><a href="#ordenes">Órdenes</a><a href="#clasificacion">Clasificación</a><a href="#salas">Salas</a><a href="#estadisticas">Estadísticas</a><a href="#favoritos">Favoritos</a><a href="#movimientos">Movimientos</a><a href="#evolucion">Evolución</a><a href="#distribucion">Cartera</a><a href="#semanal">Liga semanal</a><a href="#comunidad">Comunidad</a><a href="#historial">Historial completo</a>
+ </nav>
  <div class="heading"><div><div class="eyebrow">PANEL DE CONTROL</div><h1>Tu cartera de inversión</h1><div class="muted" style="margin-top:5px;font-size:12px">Compite, invierte y aprende. Sin dinero real.</div></div><button id="resetBtn">↻ Reiniciar simulación</button></div>
  <div class="grid">
   <div class="panel metric"><div class="label">PATRIMONIO TOTAL</div><div class="value" id="equity">1.000,00 €</div><small id="equitySub">Capital inicial</small></div>
@@ -34,14 +37,14 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
   <div class="panel metric"><div class="label">RENTABILIDAD TOTAL</div><div class="value" id="return">0,00 %</div><small id="pnl">0,00 € de beneficio</small></div>
  </div>
  <div class="main">
-  <section class="panel">
+  <section class="panel" id="grafico">
    <div class="charthead"><div><div class="eyebrow">MERCADO SELECCIONADO</div><div class="symbol" id="selectedName">Apple · AAPL</div></div><select id="marketFilter" style="width:auto"><option value="all">Todos los mercados</option><option value="stock">Acciones</option><option value="crypto">Criptomonedas</option></select></div>
    <div class="chartwrap" id="chart"><div style="padding:25px;color:#91a0b7">Cargando gráfico de mercado…</div></div>
    <div class="symbolrow" id="symbols"></div>
    <div class="panel" style="margin-top:12px;padding:13px;background:#0b1524"><div class="sectionhead"><h2 style="font-size:13px">📊 Análisis técnico</h2><span class="pill">RSI · MACD</span></div><div class="indicatorgrid" id="technicalIndicators"><div class="indicator"><span class="hint">RSI (14)</span><b>Calculando…</b></div><div class="indicator"><span class="hint">MACD (12,26)</span><b>Calculando…</b></div><div class="indicator"><span class="hint">Señal</span><b>Calculando…</b></div></div><div class="hint" id="technicalNote" style="margin-top:8px">Indicadores calculados con el histórico disponible del simulador; pueden no coincidir con TradingView.</div></div>
    <div class="hint" style="margin-top:10px">Gráficos proporcionados por TradingView. Las cotizaciones pueden tener retraso según el mercado y el proveedor.</div>
   </section>
-  <aside class="panel">
+  <aside class="panel" id="operar">
    <div class="eyebrow">OPERAR</div><h2 style="margin:6px 0;font-size:19px">Nueva operación</h2>
    <div class="field"><label>ACTIVO</label><select id="tradeAsset"></select></div>
    <div class="tradegrid"><div class="field"><label>TIPO DE ORDEN</label><select id="orderType"><option value="market">Mercado</option><option value="limit">Limitada</option><option value="stop_loss">Stop Loss</option><option value="take_profit">Take Profit</option></select></div><div class="field"><label>DIVISA</label><input value="EUR (€)" disabled></div></div>
@@ -64,11 +67,11 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
   </aside>
  </div>
  <div class="bottomgrid section">
-  <section class="panel"><div class="sectionhead"><h2>Mis posiciones</h2><span class="muted" style="font-size:11px" id="positionCount">0 activos</span></div><table class="table"><thead><tr><th>ACTIVO</th><th>CANTIDAD</th><th>PRECIO MEDIO</th><th>VALOR ACTUAL</th><th>GANANCIA / PÉRDIDA</th></tr></thead><tbody id="positions"><tr><td class="empty" colspan="4">Todavía no tienes inversiones.</td></tr></tbody></table></section>
-  <section class="panel"><div class="sectionhead"><h2>Últimas operaciones</h2><span class="muted" style="font-size:11px">Historial sincronizado</span></div><table class="table"><thead><tr><th>OPERACIÓN</th><th>ACTIVO</th><th>IMPORTE</th></tr></thead><tbody id="history"><tr><td class="empty" colspan="3">No hay operaciones todavía.</td></tr></tbody></table></section>
+  <section class="panel" id="posiciones"><div class="sectionhead"><h2>Mis posiciones</h2><span class="muted" style="font-size:11px" id="positionCount">0 activos</span></div><table class="table"><thead><tr><th>ACTIVO</th><th>CANTIDAD</th><th>PRECIO MEDIO</th><th>VALOR ACTUAL</th><th>GANANCIA / PÉRDIDA</th></tr></thead><tbody id="positions"><tr><td class="empty" colspan="4">Todavía no tienes inversiones.</td></tr></tbody></table></section>
+  <section class="panel" id="operaciones"><div class="sectionhead"><h2>Últimas operaciones</h2><span class="muted" style="font-size:11px">Historial sincronizado</span></div><table class="table"><thead><tr><th>OPERACIÓN</th><th>ACTIVO</th><th>IMPORTE</th></tr></thead><tbody id="history"><tr><td class="empty" colspan="3">No hay operaciones todavía.</td></tr></tbody></table></section>
  </div>
  <div class="section">
-  <section class="panel">
+  <section class="panel" id="venta">
    <div class="eyebrow">GESTIÓN DE CARTERA</div>
    <div class="sectionhead" style="margin-top:5px"><h2>Vender acciones</h2><span class="muted" style="font-size:11px">Solo acciones que ya tienes</span></div>
    <div class="tradegrid">
@@ -84,26 +87,26 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
    <p class="hint" style="margin-top:9px">La venta se ejecuta con el precio calculado por el servidor al confirmar. El importe se añade a tu efectivo virtual. No se puede vender más cantidad de la que tienes.</p>
   </section>
  </div>
- <div class="bottomgrid section"><section class="panel"><div class="sectionhead"><h2>⏳ Órdenes pendientes</h2><span class="pill">Ejecución automática</span></div><div style="overflow-x:auto"><table class="table"><thead><tr><th>ACTIVO</th><th>TIPO</th><th>CANTIDAD</th><th>PRECIO ACTIVACIÓN</th><th>CADUCA</th><th></th></tr></thead><tbody id="pendingOrders"><tr><td class="empty" colspan="6">Inicia sesión para ver tus órdenes.</td></tr></tbody></table></div></section><section class="panel"><div class="sectionhead"><h2>🧾 Historial de órdenes</h2><span class="pill">Últimas 100</span></div><div style="overflow-x:auto"><table class="table"><thead><tr><th>FECHA</th><th>ACTIVO</th><th>ORDEN</th><th>CANTIDAD</th><th>PRECIO</th><th>ESTADO</th></tr></thead><tbody id="orderHistory"><tr><td class="empty" colspan="6">Inicia sesión para ver tu historial.</td></tr></tbody></table></div></section></div>
+ <div class="bottomgrid section"><section class="panel" id="ordenes"><div class="sectionhead"><h2>⏳ Órdenes pendientes</h2><span class="pill">Ejecución automática</span></div><div style="overflow-x:auto"><table class="table"><thead><tr><th>ACTIVO</th><th>TIPO</th><th>CANTIDAD</th><th>PRECIO ACTIVACIÓN</th><th>CADUCA</th><th></th></tr></thead><tbody id="pendingOrders"><tr><td class="empty" colspan="6">Inicia sesión para ver tus órdenes.</td></tr></tbody></table></div></section><section class="panel"><div class="sectionhead"><h2>🧾 Historial de órdenes</h2><span class="pill">Últimas 100</span></div><div style="overflow-x:auto"><table class="table"><thead><tr><th>FECHA</th><th>ACTIVO</th><th>ORDEN</th><th>CANTIDAD</th><th>PRECIO</th><th>ESTADO</th></tr></thead><tbody id="orderHistory"><tr><td class="empty" colspan="6">Inicia sesión para ver tu historial.</td></tr></tbody></table></div></section></div>
  <div class="bottomgrid section">
-  <section class="panel"><div class="sectionhead"><h2>🏆 Clasificación</h2><span class="muted" style="font-size:11px">Efectivo + valor actual de la cartera</span></div><table class="table"><thead><tr><th>#</th><th>JUGADOR</th><th>PATRIMONIO</th></tr></thead><tbody><tr><td>1</td><td>Tu cuenta</td><td id="rankValue">1.000,00 €</td></tr><tr><td>—</td><td class="muted">Invita amigos para competir</td><td>—</td></tr></tbody></table><div class="league" id="leagueStatus"><b>Tu liga</b><div class="hint">Inicia sesión para calcular tu división.</div></div></section>
-  <section class="panel"><div class="sectionhead"><h2>👥 Jugar con amigos</h2></div><p class="muted" style="font-size:12px;line-height:1.6">Compite con otros jugadores. Tus salas solo son visibles para sus participantes.</p><div class="field"><label>CÓDIGO DE SALA</label><input id="roomName" placeholder="Nombre de la sala" maxlength="40"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button id="createRoomBtn">Crear sala</button><button id="copyRoom">Copiar último código</button></div><div class="field"><label>UNIRSE CON CÓDIGO</label><input id="joinCode" maxlength="8" placeholder="8 caracteres"></div><button id="joinRoomBtn" style="width:100%">Unirse a sala</button><div id="roomStatus" class="hint" style="margin-top:10px">Inicia sesión para ver tus salas.</div></section>
+  <section class="panel" id="clasificacion"><div class="sectionhead"><h2>🏆 Clasificación</h2><span class="muted" style="font-size:11px">Efectivo + valor actual de la cartera</span></div><table class="table"><thead><tr><th>#</th><th>JUGADOR</th><th>PATRIMONIO</th></tr></thead><tbody><tr><td>1</td><td>Tu cuenta</td><td id="rankValue">1.000,00 €</td></tr><tr><td>—</td><td class="muted">Invita amigos para competir</td><td>—</td></tr></tbody></table><div class="league" id="leagueStatus"><b>Tu liga</b><div class="hint">Inicia sesión para calcular tu división.</div></div></section>
+  <section class="panel" id="salas"><div class="sectionhead"><h2>👥 Jugar con amigos</h2></div><p class="muted" style="font-size:12px;line-height:1.6">Compite con otros jugadores. Tus salas solo son visibles para sus participantes.</p><div class="field"><label>CÓDIGO DE SALA</label><input id="roomName" placeholder="Nombre de la sala" maxlength="40"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button id="createRoomBtn">Crear sala</button><button id="copyRoom">Copiar último código</button></div><div class="field"><label>UNIRSE CON CÓDIGO</label><input id="joinCode" maxlength="8" placeholder="8 caracteres"></div><button id="joinRoomBtn" style="width:100%">Unirse a sala</button><div id="roomStatus" class="hint" style="margin-top:10px">Inicia sesión para ver tus salas.</div></section>
  </div>
 
  <div class="section mini-grid">
-  <section class="panel"><div class="sectionhead"><h2>📈 Estadísticas personales</h2><span class="pill">Tu rendimiento</span></div><div class="statgrid" id="personalStats"><div class="statbox"><span class="hint">Operaciones</span><b>—</b></div><div class="statbox"><span class="hint">Volumen operado</span><b>—</b></div><div class="statbox"><span class="hint">Activos en cartera</span><b>—</b></div><div class="statbox"><span class="hint">Mejor posición</span><b>—</b></div></div><div class="hint" id="statsNote" style="margin-top:9px">Inicia sesión para ver tus estadísticas.</div></section>
-  <section class="panel"><div class="sectionhead"><h2>⭐ Mis favoritos</h2><span class="pill">Guarda activos con ☆</span></div><div id="watchlist" class="symbolrow"><span class="muted">Inicia sesión para guardar favoritos.</span></div></section>
-  <section class="panel"><div class="sectionhead"><h2>🔥 Mayores movimientos · 24 h</h2><span class="pill">Variación observada</span></div><table class="table"><thead><tr><th>ACTIVO</th><th>PRECIO</th><th>24 H</th></tr></thead><tbody id="movers"><tr><td class="empty" colspan="3">Recopilando cotizaciones.</td></tr></tbody></table></section>
+  <section class="panel" id="estadisticas"><div class="sectionhead"><h2>📈 Estadísticas personales</h2><span class="pill">Tu rendimiento</span></div><div class="statgrid" id="personalStats"><div class="statbox"><span class="hint">Operaciones</span><b>—</b></div><div class="statbox"><span class="hint">Volumen operado</span><b>—</b></div><div class="statbox"><span class="hint">Activos en cartera</span><b>—</b></div><div class="statbox"><span class="hint">Mejor posición</span><b>—</b></div></div><div class="hint" id="statsNote" style="margin-top:9px">Inicia sesión para ver tus estadísticas.</div></section>
+  <section class="panel" id="favoritos"><div class="sectionhead"><h2>⭐ Mis favoritos</h2><span class="pill">Guarda activos con ☆</span></div><div id="watchlist" class="symbolrow"><span class="muted">Inicia sesión para guardar favoritos.</span></div></section>
+  <section class="panel" id="movimientos"><div class="sectionhead"><h2>🔥 Mayores movimientos · 24 h</h2><span class="pill">Variación observada</span></div><table class="table"><thead><tr><th>ACTIVO</th><th>PRECIO</th><th>24 H</th></tr></thead><tbody id="movers"><tr><td class="empty" colspan="3">Recopilando cotizaciones.</td></tr></tbody></table></section>
  </div>
  <div class="section mini-grid">
-  <section class="panel"><div class="sectionhead"><h2>📈 Evolución de tu patrimonio</h2><select id="historyRange" style="width:auto"><option value="1">24 horas</option><option value="7" selected>7 días</option><option value="30">30 días</option><option value="all">Todo</option></select></div><div id="historyChart"><div class="empty">Inicia sesión para guardar tu evolución.</div></div><div class="hint">Muestras automáticas cada 5 minutos mientras utilizas la web. El histórico empieza a acumularse desde ahora.</div></section>
-  <section class="panel"><div class="sectionhead"><h2>🥧 Distribución de cartera</h2><span class="pill">Valor actual</span></div><div id="allocation" class="alloc"><div class="muted">Tus posiciones aparecerán aquí.</div></div></section>
+  <section class="panel" id="evolucion"><div class="sectionhead"><h2>📈 Evolución de tu patrimonio</h2><select id="historyRange" style="width:auto"><option value="1">24 horas</option><option value="7" selected>7 días</option><option value="30">30 días</option><option value="all">Todo</option></select></div><div id="historyChart"><div class="empty">Inicia sesión para guardar tu evolución.</div></div><div class="hint">Muestras automáticas cada 5 minutos mientras utilizas la web. El histórico empieza a acumularse desde ahora.</div></section>
+  <section class="panel" id="distribucion"><div class="sectionhead"><h2>🥧 Distribución de cartera</h2><span class="pill">Valor actual</span></div><div id="allocation" class="alloc"><div class="muted">Tus posiciones aparecerán aquí.</div></div></section>
  </div>
  <div class="section mini-grid">
-  <section class="panel"><div class="sectionhead"><h2>🏆 Competición semanal</h2><span class="pill">Premios: 100 € · 50 € · 25 € virtuales</span></div><table class="table"><thead><tr><th>#</th><th>JUGADOR</th><th>RENTABILIDAD</th></tr></thead><tbody id="weeklyRank"><tr><td class="empty" colspan="3">Clasificación mundial: todos los jugadores registrados.</td></tr></tbody></table><div id="lastAward" class="hint" style="margin-top:10px">Los 3 primeros reciben 100 €, 50 € y 25 € virtuales al comenzar la siguiente semana. Sin valor monetario real.</div></section>
-  <section class="panel"><div class="sectionhead"><h2>👤 Comunidad de traders</h2><span class="pill">Perfiles públicos</span></div><table class="table"><thead><tr><th>JUGADOR</th><th>OPERACIONES</th><th>ACTIVOS</th><th>PATRIMONIO*</th><th>SEGUIR</th></tr></thead><tbody id="publicTraders"><tr><td class="empty" colspan="4">Inicia sesión para ver los perfiles.</td></tr></tbody></table><div class="hint" style="margin-top:9px">*Sin bonificaciones virtuales. Solo estadísticas agregadas, nunca correos ni datos de acceso.</div></section>
+  <section class="panel" id="semanal"><div class="sectionhead"><h2>🏆 Competición semanal</h2><span class="pill">Premios: 100 € · 50 € · 25 € virtuales</span></div><table class="table"><thead><tr><th>#</th><th>JUGADOR</th><th>RENTABILIDAD</th></tr></thead><tbody id="weeklyRank"><tr><td class="empty" colspan="3">Clasificación mundial: todos los jugadores registrados.</td></tr></tbody></table><div id="lastAward" class="hint" style="margin-top:10px">Los 3 primeros reciben 100 €, 50 € y 25 € virtuales al comenzar la siguiente semana. Sin valor monetario real.</div></section>
+  <section class="panel" id="comunidad"><div class="sectionhead"><h2>👤 Comunidad de traders</h2><span class="pill">Perfiles públicos</span></div><table class="table"><thead><tr><th>JUGADOR</th><th>OPERACIONES</th><th>ACTIVOS</th><th>PATRIMONIO*</th><th>SEGUIR</th></tr></thead><tbody id="publicTraders"><tr><td class="empty" colspan="4">Inicia sesión para ver los perfiles.</td></tr></tbody></table><div class="hint" style="margin-top:9px">*Sin bonificaciones virtuales. Solo estadísticas agregadas, nunca correos ni datos de acceso.</div></section>
  </div>
- <div class="section panel"><div class="sectionhead"><h2>📚 Historial completo</h2><span class="pill">Últimas 100 operaciones</span></div><div style="overflow-x:auto"><table class="table"><thead><tr><th>FECHA</th><th>TIPO</th><th>ACTIVO</th><th>CANTIDAD</th><th>PRECIO</th><th>IMPORTE</th></tr></thead><tbody id="fullHistory"><tr><td class="empty" colspan="6">Inicia sesión para ver tu historial.</td></tr></tbody></table></div></div>
+ <div class="section panel" id="historial"><div class="sectionhead"><h2>📚 Historial completo</h2><span class="pill">Últimas 100 operaciones</span></div><div style="overflow-x:auto"><table class="table"><thead><tr><th>FECHA</th><th>TIPO</th><th>ACTIVO</th><th>CANTIDAD</th><th>PRECIO</th><th>IMPORTE</th></tr></thead><tbody id="fullHistory"><tr><td class="empty" colspan="6">Inicia sesión para ver tu historial.</td></tr></tbody></table></div></div>
 
  <div class="notice">Las cuentas, el efectivo virtual, las posiciones y el historial se guardan en Supabase. Los gráficos proceden de TradingView y pueden mostrar datos de mercado distintos del precio simulado usado para operar con acciones. Las acciones usan precios simulados; las criptomonedas usan cotizaciones de Binance Spot.</div>
 </main>
@@ -121,7 +124,7 @@ const fmt=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).fo
 const num=n=>new Intl.NumberFormat('es-ES',{maximumFractionDigits:8}).format(Number(n)||0);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const blank=()=>({cash:1000,excludedBonus:0,positions:{},history:[],user:'',selected:'AAPL',favorites:[],snapshots:[],pendingOrders:[],orderHistory:[],following:[]});
-let state=blank(),currentUser=null,lastRoomCode='',marketQuotes={},marketUpdatedAt=null,marketTimer=null;
+let state=blank(),currentUser=null,lastRoomCode='',marketQuotes={},marketUpdatedAt=null,marketTimer=null,historyTimer=null,leaderboardTimer=null,ordersTimer=null,realtimeChannel=null,realtimeRefreshTimer=null,marketSocket=null,marketSocketRetry=null,liveUiPending=false,liveEurUsdt=1;
 const MARKET_FN=SUPABASE_URL+'/functions/v1/market-data';
 function asset(s){return assets.find(a=>a.s===s)||{s,n:s,t:'stock',tv:'NASDAQ:AAPL'}}
 function totalMarketValue(){return Object.entries(state.positions).reduce((sum,[s,p])=>sum+Number(p.qty)*(Number(marketQuotes[s]?.price_eur)||Number(p.avg)),0)}
@@ -256,6 +259,7 @@ function renderWeeklyRank(rows){
  const el=document.getElementById('weeklyRank');if(!el)return;
  el.innerHTML=rows.length?rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.username)+(r.username===state.user?' (tú)':'')+'</td><td class="'+(Number(r.weekly_return)>=0?'positive':'negative')+'">'+(Number(r.weekly_return)>0?'+':'')+Number(r.weekly_return).toFixed(2).replace('.',',')+' %</td></tr>').join(''):'<tr><td class="empty" colspan="3">Aún no hay suficientes registros esta semana.</td></tr>';
 }
+async function refreshCommunityPanels(){if(!currentUser)return;try{const [w,p,f]=await Promise.all([db.rpc('get_weekly_leaderboard'),db.rpc('get_public_traders'),db.from('trader_follows').select('follower_id,followed_username')]);if(!w.error)renderWeeklyRank(w.data||[]);if(!p.error)renderPublicTraders(p.data||[],f.data||[])}catch(e){console.warn('Actualización de comunidad',e)}}
 function renderPublicTraders(rows,followRows=[]){
  const el=document.getElementById('publicTraders');if(!el)return;window.publicTraderRows=rows;const counts={};followRows.forEach(x=>{counts[x.followed_username]=(counts[x.followed_username]||0)+1});
  el.innerHTML=rows.length?rows.map(r=>{const own=r.username===state.user,following=state.following.includes(r.username);return '<tr><td><b>'+esc(r.username)+'</b><small>'+Number(counts[r.username]||0)+' seguidores</small></td><td>'+Number(r.trade_count)+'</td><td>'+Number(r.asset_count)+'</td><td>'+fmt(r.net_worth)+'</td><td>'+(own?'<span class="hint">Tú</span>':'<button class="followbtn" data-follow="'+esc(r.username)+'">'+(following?'Siguiendo':'Seguir')+'</button>')+'</td></tr>'}).join(''):'<tr><td class="empty" colspan="5">Todavía no hay perfiles.</td></tr>';
@@ -303,7 +307,43 @@ function updateSellPanel(){
  document.getElementById('sellQuantity').max=String(qty||'');
 }
 function updateMarketUI(){const s=document.getElementById('tradeAsset').value,a=asset(s),q=marketQuotes[s],pe=document.getElementById('marketPrice'),ue=document.getElementById('marketUpdated');if(q&&Number(q.price_eur)>0){pe.textContent=fmt(q.price_eur);ue.textContent=a.t==='stock'?'PRECIO SIMULADO · no representa el mercado real':'Binance Spot · '+(marketUpdatedAt?new Date(marketUpdatedAt).toLocaleTimeString('es-ES'):'actualizado')+' · cada 5 min'}else{pe.textContent='Cotización no disponible';ue.textContent='No se permite operar sin cotización válida.'}estimate()}
-async function refreshMarket(){try{const r=await fetch(MARKET_FN,{cache:'no-store'});if(!r.ok)throw new Error('Proveedor no disponible');const d=await r.json();marketQuotes={...(d.quotes||{}),...(d.stock_quotes||{})};marketUpdatedAt=d.updated_at||new Date().toISOString();updateMarketUI();render();updateSellPanel();renderWatchlist();loadMarketMovers()}catch(e){document.getElementById('marketPrice').textContent='Cotización no disponible';document.getElementById('marketUpdated').textContent='No se ha podido actualizar. Inténtalo más tarde.'}}
+
+function scheduleRealtimeRefresh(){
+ clearTimeout(realtimeRefreshTimer);
+ realtimeRefreshTimer=setTimeout(()=>{if(currentUser){loadData();loadRooms();refreshLeaderboard()}},450);
+}
+function connectRealtime(user){
+ if(realtimeChannel){db.removeChannel(realtimeChannel);realtimeChannel=null}
+ if(!user)return;
+ const ch=db.channel('trading-arena-live-'+user.id);
+ const watch=(table,column='user_id')=>ch.on('postgres_changes',{event:'*',schema:'public',table,filter:column+'=eq.'+user.id},scheduleRealtimeRefresh);
+ watch('positions');watch('trades');watch('pending_orders');watch('watchlist');watch('portfolio_snapshots');watch('room_members');watch('profiles','id');
+ realtimeChannel=ch.subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Realtime reconectando:',status)});
+}
+function scheduleLiveMarketUI(){
+ if(liveUiPending)return;liveUiPending=true;
+ setTimeout(()=>{marketUpdatedAt=new Date().toISOString();updateMarketUI();render();updateSellPanel();renderWatchlist();estimate();liveUiPending=false},250);
+}
+function connectMarketStream(){
+ if(marketSocket){try{marketSocket.close()}catch(e){}marketSocket=null}
+ const symbols=['btcusdt','ethusdt','bnbusdt','solusdt','xrpusdt','adausdt','dogeusdt','avaxusdt','linkusdt','dotusdt','ltcusdt','trxusdt','bchusdt','suiusdt','etcusdt','eurusdt'];
+ const url='wss://stream.binance.com:9443/stream?streams='+symbols.map(s=>s+'@ticker').join('/');
+ try{
+  marketSocket=new WebSocket(url);
+  marketSocket.onmessage=event=>{
+   try{
+    const tick=JSON.parse(event.data).data;if(!tick?.s||!tick?.c)return;const px=Number(tick.c);if(!Number.isFinite(px)||px<=0)return;
+    if(tick.s==='EURUSDT'){liveEurUsdt=px;for(const a of assets.filter(x=>x.t==='crypto')){const q=marketQuotes[a.s];if(q?.price_usdt)q.price_eur=q.price_usdt/liveEurUsdt}}
+    else if(tick.s.endsWith('USDT')){const symbol=tick.s.slice(0,-4),q=marketQuotes[symbol]||{};marketQuotes[symbol]={...q,symbol,price_usdt:px,price_eur:px/liveEurUsdt,source:'Binance Spot',updated_at:new Date().toISOString()}}
+    else return;scheduleLiveMarketUI();
+   }catch(e){console.warn('Ticker en directo inválido',e)}
+  };
+  marketSocket.onclose=()=>{clearTimeout(marketSocketRetry);marketSocketRetry=setTimeout(connectMarketStream,4000)};
+  marketSocket.onerror=()=>{try{marketSocket.close()}catch(e){}};
+ }catch(e){console.warn('No se pudo abrir el flujo en directo',e);marketSocketRetry=setTimeout(connectMarketStream,7000)}
+}
+
+async function refreshMarket(recordHistory=false){try{const r=await fetch(MARKET_FN+'?history='+(recordHistory?'1':'0'),{cache:'no-store'});if(!r.ok)throw new Error('Proveedor no disponible');const d=await r.json();marketQuotes={...(d.quotes||{}),...(d.stock_quotes||{})};marketUpdatedAt=d.updated_at||new Date().toISOString();updateMarketUI();render();updateSellPanel();renderWatchlist();loadMarketMovers()}catch(e){document.getElementById('marketPrice').textContent='Cotización no disponible';document.getElementById('marketUpdated').textContent='No se ha podido actualizar. Inténtalo más tarde.'}}
 function updateOrderFields(){
  const pending=document.getElementById('orderType').value!=='market';
  document.getElementById('triggerPriceField').style.display=pending?'block':'none';
@@ -411,7 +451,7 @@ document.getElementById('joinRoomBtn').onclick=joinRoom;
 document.getElementById('copyRoom').onclick=()=>{if(!lastRoomCode)return toast('Crea o selecciona una sala primero.');navigator.clipboard?.writeText(lastRoomCode).then(()=>toast('Código copiado')).catch(()=>toast('Código: '+lastRoomCode))};
 document.getElementById('resetBtn').textContent='Cerrar sesión';
 document.getElementById('resetBtn').onclick=()=>currentUser?db.auth.signOut():showModal();
-db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;if(session)hideModal();queueMicrotask(()=>{loadData();loadRooms()})});
-(async()=>{const {data}=await db.auth.getSession();currentUser=data.session?.user||null;buildAssets();chart('AAPL');updateOrderFields();await refreshMarket();marketTimer=setInterval(async()=>{await refreshMarket();if(currentUser)await loadData()},300000);setInterval(refreshLeaderboard,300000);setInterval(refreshOrders,30000);await loadData();await loadRooms()})();
+db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;connectRealtime(currentUser);if(session)hideModal();queueMicrotask(()=>{loadData();loadRooms()})});
+(async()=>{const {data}=await db.auth.getSession();currentUser=data.session?.user||null;connectRealtime(currentUser);buildAssets();chart('AAPL');updateOrderFields();await refreshMarket(true);connectMarketStream();marketTimer=setInterval(()=>refreshMarket(false),30000);historyTimer=setInterval(async()=>{await refreshMarket(true);if(currentUser)loadTechnicalAnalysis(state.selected)},300000);leaderboardTimer=setInterval(()=>{refreshLeaderboard();refreshCommunityPanels()},30000);ordersTimer=setInterval(refreshOrders,15000);await loadData();await loadRooms()})();
 </script>
 </body></html>
