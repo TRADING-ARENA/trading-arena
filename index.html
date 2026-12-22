@@ -848,6 +848,18 @@ db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;con
 (async()=>{const {data}=await db.auth.getSession();currentUser=data.session?.user||null;connectRealtime(currentUser);buildAssets();chart('AAPL');updateOrderFields();await refreshMarket(true);connectMarketStream();marketTimer=setInterval(()=>refreshMarket(false),30000);historyTimer=setInterval(async()=>{await refreshMarket(true);if(currentUser)loadTechnicalAnalysis(state.selected)},300000);leaderboardTimer=setInterval(()=>{refreshLeaderboard();refreshCommunityPanels()},120000);ordersTimer=setInterval(refreshOrders,15000);setInterval(()=>{if(currentUser)checkPriceAlerts()},10000);setInterval(()=>{if(currentUser)loadDuels()},30000);await loadData();await loadRooms();await loadDuels()})();
 </script>
 <script>
+/* Auth controls are delegated independently of market-data initialization. */
+document.addEventListener('click',function(event){
+ const el=event.target.closest('#resetBtn,#closeModal,#signInBtn,#googleSignInBtn,#signUpBtn');
+ if(!el)return;
+ if(el.id==='resetBtn'){event.preventDefault();if(window.currentUser&&window.db)window.db.auth.signOut().catch(e=>window.toast('No se pudo cerrar sesión: '+e.message));else window.showModal();return;}
+ if(el.id==='closeModal'){event.preventDefault();window.hideModal();return;}
+ if(el.id==='signInBtn'){event.preventDefault();window.authAction('signin');return;}
+ if(el.id==='googleSignInBtn'){event.preventDefault();window.googleSignIn();return;}
+ if(el.id==='signUpBtn'){event.preventDefault();window.authAction('signup');return;}
+},true);
+</script>
+<script>
 (()=>{const picker=document.getElementById('arenaLanguage');if(!picker)return;
 const langs=['es','en','fr','pt','de','it'];let lang=localStorage.getItem('arena_language')||'es';if(!langs.includes(lang))lang='es';picker.value=lang;
 const originals=new WeakMap(),attrs=new WeakMap(),key='arena_translation_cache_v1';let cache={};try{cache=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
