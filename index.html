@@ -265,7 +265,27 @@ if(new URLSearchParams(window.location.search).has('paypal')){const p=new URLSea
 const authCallbackPending=authUrlParams.has('code')||authUrlParams.has('token')||authUrlParams.has('token_hash')||authUrlParams.has('type')||authHashParams.has('access_token')||authHashParams.has('error_description');
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const assets=[
- {s:'AAPL',n:'Apple',t:'stock',tv:'NASDAQ:AAPL'},{s:'NVDA',n:'NVIDIA',t:'stock',tv:'NASDAQ:NVDA'},{s:'TSLA',n:'Tesla',t:'stock',tv:'NASDAQ:TSLA'},{s:'MSFT',n:'Microsoft',t:'stock',tv:'NASDAQ:MSFT'},{s:'AMZN',n:'Amazon',t:'stock',tv:'NASDAQ:AMZN'},{s:'GOOGL',n:'Alphabet',t:'stock',tv:'NASDAQ:GOOGL'},{s:'META',n:'Meta',t:'stock',tv:'NASDAQ:META'},{s:'NFLX',n:'Netflix',t:'stock',tv:'NASDAQ:NFLX'},{s:'ORCL',n:'Oracle',t:'stock',tv:'NYSE:ORCL'},{s:'AMD',n:'AMD',t:'stock',tv:'NASDAQ:AMD'},{s:'BTC',n:'Bitcoin',t:'crypto',tv:'BINANCE:BTCUSDT'},{s:'ETH',n:'Ethereum',t:'crypto',tv:'BINANCE:ETHUSDT'},{s:'BNB',n:'BNB',t:'crypto',tv:'BINANCE:BNBUSDT'},{s:'SOL',n:'Solana',t:'crypto',tv:'BINANCE:SOLUSDT'},{s:'XRP',n:'XRP',t:'crypto',tv:'BINANCE:XRPUSDT'},{s:'ADA',n:'Cardano',t:'crypto',tv:'BINANCE:ADAUSDT'},{s:'DOGE',n:'Dogecoin',t:'crypto',tv:'BINANCE:DOGEUSDT'},{s:'AVAX',n:'Avalanche',t:'crypto',tv:'BINANCE:AVAXUSDT'},{s:'LINK',n:'Chainlink',t:'crypto',tv:'BINANCE:LINKUSDT'},{s:'DOT',n:'Polkadot',t:'crypto',tv:'BINANCE:DOTUSDT'},{s:'LTC',n:'Litecoin',t:'crypto',tv:'BINANCE:LTCUSDT'},{s:'TRX',n:'TRON',t:'crypto',tv:'BINANCE:TRXUSDT'},{s:'BCH',n:'Bitcoin Cash',t:'crypto',tv:'BINANCE:BCHUSDT'},{s:'SUI',n:'Sui',t:'crypto',tv:'BINANCE:SUIUSDT'},{s:'ETC',n:'Ethereum Classic',t:'crypto',tv:'BINANCE:ETCUSDT'}
+ {s:'AAPL',n:'Apple',t:'stock',tv:'NASDAQ:AAPL'},{s:'NVDA',n:'NVIDIA',t:'stock',tv:'NASDAQ:NVDA'},{s:'TSLA',n:'Tesla',t:'stock',tv:'NASDAQ:TSLA'},{s:'MSFT',n:'Microsoft',t:'stock',tv:'NASDAQ:MSFT'},{s:'AMZN',n:'Amazon',t:'stock',tv:'NASDAQ:AMZN'},{s:'GOOGL',n:'Alphabet',t:'stock',tv:'NASDAQ:GOOGL'},{s:'META',n:'Meta',t:'stock',tv:'NASDAQ:META'},{s:'NFLX',n:'Netflix',t:'stock',tv:'NASDAQ:NFLX'},{s:'ORCL',n:'Oracle',t:'stock',tv:'NYSE:ORCL'},{s:'AMD',n:'AMD',t:'stock',tv:'NASDAQ:AMD'},{s:'BTC',n:'Bitcoin',t:'crypto',tv:'BINANCE:BTCUSDT'},{s:'ETH',n:'Ethereum',t:'crypto',tv:'BINANCE:ETHUSDT'},{s:'BNB',n:'BNB',t:'crypto',tv:'BINANCE:BNBUSDT'},{s:'SOL',n:'Solana',t:'crypto',tv:'BINANCE:SOLUSDT'},{s:'XRP',n:'XRP',t:'crypto',tv:'BINANCE:XRPUSDT'},{s:'ADA',n:'Cardano',t:'crypto',tv:'BINANCE:ADAUSDT'},{s:'DOGE',n:'Dogecoin',t:'crypto',tv:'BINANCE:DOGEUSDT'},{s:'AVAX',n:'Avalanche',t:'crypto',tv:'BINANCE:AVAXUSDT'},{s:'LINK',n:'Chainlink',t:'crypto',tv:'BINANCE:LINKUSDT'},{s:'DOT',n:'Polkadot',t:'crypto',tv:'BINANCE:DOTUSDT'},{s:'LTC',n:'Litecoin',t:'crypto',tv:'BINANCE:LTCUSDT'},{s:'TRX',n:'TRON',t:'crypto',tv:'BINANCE:TRXUSDT'},{s:'BCH',n:'Bitcoin Cash',t:'crypto',tv:'BINANCE:BCHUSDT'},{s:'SUI',n:'Sui',t:'crypto',tv:'BINANCE:SUIUSDT'},{s:'ETC',n:'Ethereum Classic',t:'crypto',tv:'BINANCE:ETCUSDT'},
+ {s:'JPM',n:'JPMorgan Chase',t:'stock',tv:'NYSE:JPM'},
+ {s:'V',n:'Visa',t:'stock',tv:'NYSE:V'},
+ {s:'MA',n:'Mastercard',t:'stock',tv:'NYSE:MA'},
+ {s:'WMT',n:'Walmart',t:'stock',tv:'NASDAQ:WMT'},
+ {s:'COST',n:'Costco',t:'stock',tv:'NASDAQ:COST'},
+ {s:'DIS',n:'Disney',t:'stock',tv:'NYSE:DIS'},
+ {s:'INTC',n:'Intel',t:'stock',tv:'NASDAQ:INTC'},
+ {s:'QCOM',n:'Qualcomm',t:'stock',tv:'NASDAQ:QCOM'},
+ {s:'IBM',n:'IBM',t:'stock',tv:'NYSE:IBM'},
+ {s:'SHOP',n:'Shopify',t:'stock',tv:'NASDAQ:SHOP'},
+ {s:'TON',n:'Toncoin',t:'crypto',tv:'BINANCE:TONUSDT'},
+ {s:'XLM',n:'Stellar',t:'crypto',tv:'BINANCE:XLMUSDT'},
+ {s:'NEAR',n:'NEAR Protocol',t:'crypto',tv:'BINANCE:NEARUSDT'},
+ {s:'APT',n:'Aptos',t:'crypto',tv:'BINANCE:APTUSDT'},
+ {s:'ARB',n:'Arbitrum',t:'crypto',tv:'BINANCE:ARBUSDT'},
+ {s:'OP',n:'Optimism',t:'crypto',tv:'BINANCE:OPUSDT'},
+ {s:'UNI',n:'Uniswap',t:'crypto',tv:'BINANCE:UNIUSDT'},
+ {s:'AAVE',n:'Aave',t:'crypto',tv:'BINANCE:AAVEUSDT'},
+ {s:'FIL',n:'Filecoin',t:'crypto',tv:'BINANCE:FILUSDT'},
+ {s:'ATOM',n:'Cosmos',t:'crypto',tv:'BINANCE:ATOMUSDT'}
 ];
 const fmt=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(Number(n)||0);
 const num=n=>new Intl.NumberFormat('es-ES',{maximumFractionDigits:8}).format(Number(n)||0);
@@ -488,7 +508,7 @@ function scheduleLiveMarketUI(){
 }
 function connectMarketStream(){
  if(marketSocket){try{marketSocket.close()}catch(e){}marketSocket=null}
- const symbols=['btcusdt','ethusdt','bnbusdt','solusdt','xrpusdt','adausdt','dogeusdt','avaxusdt','linkusdt','dotusdt','ltcusdt','trxusdt','bchusdt','suiusdt','etcusdt','eurusdt'];
+ const symbols=[...assets.filter(a=>a.t==='crypto').map(a=>a.s.toLowerCase()+'usdt'),'eurusdt'];
  const url='wss://stream.binance.com:9443/stream?streams='+symbols.map(s=>s+'@ticker').join('/');
  try{
   marketSocket=new WebSocket(url);
