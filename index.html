@@ -202,14 +202,15 @@ function renderFullHistory(){
 function renderPendingOrders(rows){
  const el=document.getElementById('pendingOrders');if(!el)return;
  const labels={limit:'Limitada',stop_loss:'Stop Loss',take_profit:'Take Profit'};
- el.innerHTML=rows.length?rows.map(o=>'<tr><td><b>'+esc(o.symbol)+'</b><small>'+esc(o.asset_type)+'</small></td><td>'+labels[o.order_type]+'</td><td>'+num(o.quantity)+'</td><td>'+fmt(o.trigger_price)+'</td><td>'+(o.expires_at?new Date(o.expires_at).toLocaleString('es-ES'):'Sin caducidad')+'</td><td><button class="chip" data-cancel-order="'+esc(o.id)+'">Cancelar</button></td></tr>').join(''):'<tr><td class="empty" colspan="6">No tienes órdenes pendientes.</td></tr>';
+ el.innerHTML=rows.length?rows.map(o=>'<tr><td><b>'+esc(o.symbol)+'</b><small>'+esc(o.asset_type)+'</small></td><td>'+labels[o.order_type]+' · '+(o.side==='buy'?'Compra':'Venta')+'</td><td>'+num(o.quantity)+'</td><td>'+fmt(o.trigger_price)+'</td><td>'+(o.expires_at?new Date(o.expires_at).toLocaleString('es-ES'):'Sin caducidad')+'</td><td><button class="chip" data-cancel-order="'+esc(o.id)+'">Cancelar</button></td></tr>').join(''):'<tr><td class="empty" colspan="6">No tienes órdenes pendientes.</td></tr>';
  el.querySelectorAll('[data-cancel-order]').forEach(b=>b.onclick=()=>cancelPendingOrder(b.dataset.cancelOrder));
 }
 function renderOrderHistory(rows){
  const el=document.getElementById('orderHistory');if(!el)return;
- const labels={limit:'Limitada',stop_loss:'Stop Loss',take_profit:'Take Profit'};
+ const labels={market:'Mercado',limit:'Limitada',stop_loss:'Stop Loss',take_profit:'Take Profit'};
  const statuses={pending:'Pendiente',filled:'Ejecutada',cancelled:'Cancelada',expired:'Caducada',rejected:'Rechazada'};
- el.innerHTML=rows.length?rows.map(o=>'<tr><td>'+new Date(o.created_at).toLocaleString('es-ES')+'</td><td><b>'+esc(o.symbol)+'</b></td><td>'+labels[o.order_type]+' · '+(o.side==='buy'?'Compra':'Venta')+'</td><td>'+num(o.quantity)+'</td><td>'+(o.executed_price?fmt(o.executed_price):fmt(o.trigger_price))+'</td><td>'+statuses[o.status]+(o.failure_reason?' · '+esc(o.failure_reason):'')+'</td></tr>').join(''):'<tr><td class="empty" colspan="6">Todavía no has creado órdenes.</td></tr>';
+ const items=[...rows,...state.history.map(t=>({...t,order_type:'market',status:'filled',trigger_price:t.price,executed_price:t.price}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,100);
+ el.innerHTML=items.length?items.map(o=>'<tr><td>'+new Date(o.created_at).toLocaleString('es-ES')+'</td><td><b>'+esc(o.symbol)+'</b></td><td>'+labels[o.order_type]+' · '+(o.side==='buy'?'Compra':'Venta')+'</td><td>'+num(o.quantity)+'</td><td>'+(o.executed_price?fmt(o.executed_price):fmt(o.trigger_price))+'</td><td>'+statuses[o.status]+(o.failure_reason?' · '+esc(o.failure_reason):'')+'</td></tr>').join(''):'<tr><td class="empty" colspan="6">Todavía no has creado órdenes.</td></tr>';
 }
 async function refreshOrders(){
  if(!currentUser)return;
