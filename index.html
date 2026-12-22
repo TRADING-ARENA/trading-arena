@@ -314,7 +314,7 @@ function render(){
  const r=(equity/1000-1)*100,livePnl=equity-1000,re=document.getElementById('return');
  re.textContent=(r>=0?'+':'')+r.toFixed(2).replace('.',',')+' %';
  re.className='value '+(r>=0?'positive':'negative');
- document.getElementById('pnl').textContent=(livePnl>0?'+':'')+fmt(livePnl)+' desde el inicio · no se reinicia;
+ document.getElementById('pnl').textContent=(livePnl>0?'+':'')+fmt(livePnl)+' desde el inicio · no se reinicia';
  renderProfileAvatar();
  document.getElementById('loginBtn').textContent=state.user||'Iniciar sesión';
  const rows=Object.entries(state.positions).filter(([s,p])=>Number(p.qty)>1e-10);
@@ -575,7 +575,7 @@ async function trade(side){
  }catch(e){toast(e.message||'No se pudo completar la operación.')}
  finally{window.marketTradeInProgress=false}
 }
-async async function authAction(mode){
+async function authAction(mode){
  try{
  const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value,username=document.getElementById('username').value.trim();
  if(!email||!password)return toast('Introduce correo y contraseña.');
