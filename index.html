@@ -47,9 +47,9 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
   <aside class="panel" id="operar">
    <div class="eyebrow">OPERAR</div><h2 style="margin:6px 0;font-size:19px">Nueva operación</h2>
    <div class="field"><label>ACTIVO</label><select id="tradeAsset"></select></div>
-   <div class="tradegrid"><div class="field"><label>TIPO DE ORDEN</label><select id="orderType"><option value="market">Mercado</option><option value="limit">Limitada</option><option value="stop_loss">Stop Loss</option><option value="take_profit">Take Profit</option></select></div><div class="field"><label>DIVISA</label><input value="EUR (€)" disabled></div></div>
+   <div class="tradegrid"><div class="field"><label>TIPO DE ORDEN</label><select id="orderType"><option value="market">Mercado</option><option value="limit">Compra/venta limitada (al bajar/subir)</option><option value="buy_stop">Compra al alza (si supera el precio)</option><option value="stop_loss">Stop Loss</option><option value="take_profit">Take Profit</option></select></div><div class="field"><label>DIVISA</label><input value="EUR (€)" disabled></div></div>
    <div class="field"><label>PRECIO AUTOMÁTICO (€)</label><div id="marketPrice" style="font-size:20px;font-weight:800">Cargando cotización…</div><small id="marketUpdated" class="hint">Binance Spot · actualización cada 5 minutos</small></div>
-   <div class="field" id="triggerPriceField" style="display:none"><label>PRECIO LÍMITE / ACTIVACIÓN (€)</label><input id="triggerPrice" type="number" min="0.00000001" step="any" placeholder="Precio que activa la orden"><small class="hint">Limitada: compra si baja hasta ese precio o vende si sube. Stop Loss: vende si cae. Take Profit: vende si sube.</small></div><div class="field" id="orderExpiryField" style="display:none"><label>CADUCIDAD DE LA ORDEN</label><select id="orderExpiry"><option value="1d">1 día</option><option value="7d" selected>7 días</option><option value="30d">30 días</option><option value="never">Hasta cancelarla</option></select></div><div class="field"><label>CANTIDAD</label><input id="quantity" type="number" min="0.000001" step="any" placeholder="Ej. 0,25"></div>
+   <div class="field" id="triggerPriceField" style="display:none"><label>PRECIO LÍMITE / ACTIVACIÓN (€)</label><input id="triggerPrice" type="number" min="0.00000001" step="any" placeholder="Precio que activa la orden"><small class="hint">Compra limitada: compra cuando baja al nivel. Compra al alza: compra cuando supera el nivel. Venta limitada: vende cuando sube. Stop Loss: vende si cae. Take Profit: vende si sube.</small></div><div class="field" id="orderExpiryField" style="display:none"><label>CADUCIDAD DE LA ORDEN</label><select id="orderExpiry"><option value="1d">1 día</option><option value="7d" selected>7 días</option><option value="30d">30 días</option><option value="never">Hasta cancelarla</option></select></div><div class="field"><label>CANTIDAD</label><input id="quantity" type="number" min="0.000001" step="any" placeholder="Ej. 0,25"></div>
    <div class="field"><label>IMPORTE ESTIMADO</label><div id="estimate" style="font-size:20px;font-weight:800">0,00 €</div></div>
    <div class="tradeactions"><button class="primary" id="buyBtn">Comprar</button><button class="danger" id="sellBtn">Vender</button><button class="chip" id="protectionToggle" type="button">Stop Loss / TP</button></div>
    <div class="panel" id="protectionPanel" style="display:none;margin-top:12px;padding:12px;background:#0b1524">
@@ -141,7 +141,7 @@ function render(){
  document.getElementById('equity').textContent=fmt(equity);
  document.querySelector('#equity').parentElement.querySelector('.label').textContent='PATRIMONIO TOTAL';
  document.getElementById('rankValue').textContent=fmt(equity);
- const r=Number(state.frozenReturnPct)||0,frozenEur=Number(state.frozenReturnEur)||0,re=document.getElementById('return');
+ const r=Number(state.frozenReturnPct)||0,frozenEur=r*10,re=document.getElementById('return');
  re.textContent=(r>=0?'+':'')+r.toFixed(2).replace('.',',')+' %';
  re.className='value '+(r>=0?'positive':'negative');
  document.getElementById('pnl').textContent=fmt(frozenEur)+' · valor congelado';
@@ -371,11 +371,11 @@ async function trade(side){
  const symbol=document.getElementById('tradeAsset').value,a=asset(symbol),quantity=Number(document.getElementById('quantity').value),orderType=document.getElementById('orderType').value;
  if(!Number.isFinite(quantity)||quantity<=0)return toast('Introduce una cantidad válida.');
  if(orderType!=='market'){
-  if(side==='buy'&&orderType!=='limit')return toast('Stop Loss y Take Profit solo se pueden crear como órdenes de venta.');
+  if(side==='buy'&&['stop_loss','take_profit'].includes(orderType))return toast('Stop Loss y Take Profit son órdenes de venta.');if(side==='sell'&&orderType==='buy_stop')return toast('Compra al alza solo sirve para órdenes de compra.');
   const triggerPrice=Number(document.getElementById('triggerPrice').value);
-  if(!Number.isFinite(triggerPrice)||triggerPrice<=0)return toast('Introduce un precio límite o de activación válido.');
+  if(!Number.isFinite(triggerPrice)||triggerPrice<=0)return toast('Introduce un precio límite o de activación válido.');const livePrice=Number(marketQuotes[symbol]?.price_eur)||0;if(livePrice){if(side==='buy'&&orderType==='limit'&&triggerPrice>=livePrice)return toast('Para comprar a la baja, el precio debe estar por debajo del precio actual ('+fmt(livePrice)+').');if(side==='buy'&&orderType==='buy_stop'&&triggerPrice<=livePrice)return toast('Para comprar al alza, el precio debe estar por encima del precio actual ('+fmt(livePrice)+').');if(side==='sell'&&orderType==='limit'&&triggerPrice<=livePrice)return toast('Para vender al alza, el precio debe estar por encima del precio actual ('+fmt(livePrice)+').');if(side==='sell'&&orderType==='stop_loss'&&triggerPrice>=livePrice)return toast('El Stop Loss debe estar por debajo del precio actual ('+fmt(livePrice)+').');if(side==='sell'&&orderType==='take_profit'&&triggerPrice<=livePrice)return toast('El Take Profit debe estar por encima del precio actual ('+fmt(livePrice)+').');}
   const expiry=document.getElementById('orderExpiry').value,expiresAt=expiry==='never'?null:new Date(Date.now()+({1:86400000,7:604800000,30:2592000000}[Number.parseInt(expiry,10)]||604800000)).toISOString();
-  const names={limit:'Limitada',stop_loss:'Stop Loss',take_profit:'Take Profit'};
+  const names={limit:'Limitada',buy_stop:'Compra al alza',stop_loss:'Stop Loss',take_profit:'Take Profit'};
   const expiryText=expiry==='never'?'sin caducidad':expiry==='1d'?'1 día':expiry==='7d'?'7 días':'30 días';
   if(!window.confirm('Confirmar orden '+names[orderType]+' de '+(side==='buy'?'COMPRA':'VENTA')+' de '+num(quantity)+' '+symbol+' con activación a '+fmt(triggerPrice)+' ('+expiryText+'). Se ejecutará automáticamente si se cumple la condición y hay saldo/activos suficientes.'))return;
   const {data,error}=await db.rpc('create_pending_order',{p_symbol:symbol,p_asset_type:a.t,p_side:side,p_order_type:orderType,p_quantity:quantity,p_trigger_price:triggerPrice,p_expires_at:expiresAt});
