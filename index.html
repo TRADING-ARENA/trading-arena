@@ -103,7 +103,7 @@ button.primary:hover{box-shadow:0 0 24px #e879f9aa;transform:translateY(-1px)}
 <body>
 <header class="top">
  <div class="brandlock"><div class="brandcrown">♛</div><div><div class="brand">TRADING <b>ARENA</b></div><div class="subbrand">COMPETICIÓN DE MERCADOS VIRTUALES</div></div></div>
- <div class="topright"><span class="live">● MERCADOS EN DIRECTO EN EL GRÁFICO</span><select id="arenaLanguage" aria-label="Language / Idioma" title="Cambiar idioma" data-no-translate="1" style="width:auto;max-width:145px;padding:8px 9px;font-size:12px"><option value="es">🇪🇸 Español</option><option value="en">🇬🇧 English</option><option value="fr">🇫🇷 Français</option><option value="pt">🇵🇹 Português</option><option value="de">🇩🇪 Deutsch</option><option value="it">🇮🇹 Italiano</option></select><button id="loginBtn" type="button" onclick="document.getElementById('modal').style.display='grid'">Iniciar sesión</button><div class="avatar" id="avatar">?</div></div>
+ <div class="topright"><span class="live">● PRECIOS DE OPERACIÓN SINCRONIZADOS</span><select id="arenaLanguage" aria-label="Language / Idioma" title="Cambiar idioma" data-no-translate="1" style="width:auto;max-width:145px;padding:8px 9px;font-size:12px"><option value="es">🇪🇸 Español</option><option value="en">🇬🇧 English</option><option value="fr">🇫🇷 Français</option><option value="pt">🇵🇹 Português</option><option value="de">🇩🇪 Deutsch</option><option value="it">🇮🇹 Italiano</option></select><button id="loginBtn" type="button" onclick="document.getElementById('modal').style.display='grid'">Iniciar sesión</button><div class="avatar" id="avatar">?</div></div>
 </header>
 <main class="shell" id="inicio">
  <nav class="quicknav" aria-label="Acceso rápido a secciones">
@@ -124,7 +124,7 @@ button.primary:hover{box-shadow:0 0 24px #e879f9aa;transform:translateY(-1px)}
    <div class="chartwrap" id="chart"><div style="padding:25px;color:#91a0b7">Cargando gráfico de mercado…</div></div>
    <div class="symbolrow" id="symbols"></div>
    <div class="panel" style="margin-top:12px;padding:13px;background:#0b1524"><div class="sectionhead"><h2 style="font-size:13px">📊 Análisis técnico</h2><span class="pill">RSI · MACD</span></div><div class="indicatorgrid" id="technicalIndicators"><div class="indicator"><span class="hint">RSI (14)</span><b>Calculando…</b></div><div class="indicator"><span class="hint">MACD (12,26)</span><b>Calculando…</b></div><div class="indicator"><span class="hint">Señal</span><b>Calculando…</b></div></div><div class="hint" id="technicalNote" style="margin-top:8px">Indicadores calculados con el histórico disponible del simulador; pueden no coincidir con TradingView.</div></div>
-   <div class="hint" style="margin-top:10px">Gráficos proporcionados por TradingView. Las cotizaciones pueden tener retraso según el mercado y el proveedor.</div>
+   <div class="hint" style="margin-top:10px">Gráfico propio del simulador: utiliza el mismo precio de referencia que el servidor. Actualización del precio cada 30 segundos.</div>
   </section>
   <aside class="panel" id="operar">
    <div class="eyebrow">OPERAR</div><h2 style="margin:6px 0;font-size:19px">Nueva operación</h2>
@@ -145,7 +145,7 @@ button.primary:hover{box-shadow:0 0 24px #e879f9aa;transform:translateY(-1px)}
     <p class="hint" style="margin-bottom:0">Ejemplo: si BTC cotiza a 40.000 €, puedes poner 39.500 € abajo y 45.000 € arriba. Solo se venderá al alcanzar uno de esos niveles; necesitas tener esa cantidad en cartera.</p>
    </div>
    <p class="hint">Las órdenes de mercado se ejecutan al confirmar. Las órdenes limitadas, Stop Loss y Take Profit quedan pendientes y se vigilan automáticamente cada minuto. No se reserva efectivo ni cantidad: al activarse, debe haber saldo o activos suficientes.</p>
-   <div class="notice">⚠️ Simulador educativo: no ejecuta órdenes reales. Las acciones usan precios sintéticos simulados que no representan precios reales ni siguen el mercado. Las criptomonedas usan Binance Spot. Sin comisiones ni deslizamiento.</div>
+   <div class="notice">⚠️ Simulador educativo: no ejecuta órdenes reales. Las acciones usan precios sintéticos simulados y el gráfico refleja ese precio. Las criptomonedas usan precios Spot en EUR de Binance o Kraken; el gráfico refleja la cotización del motor de operaciones. Sin comisiones ni deslizamiento.</div>
   </aside>
  </div>
  <div class="bottomgrid section">
@@ -455,15 +455,33 @@ function renderLeaderboard(rows){
  body.innerHTML=rows.length?rows.slice(0,10).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.username)}${r.username===state.user?' (tú)':''}</td><td>${fmt(r.net_worth)}</td></tr>`).join(''):'<tr><td class="empty" colspan="3">Todavía no hay jugadores.</td></tr>';
  const idx=rows.findIndex(r=>r.username===state.user),pct=rows.length?(idx+1)/rows.length:1,league=pct<=.10?['Diamante','💎']:pct<=.30?['Platino','🏆']:pct<=.60?['Oro','🥇']:pct<=.85?['Plata','🥈']:['Bronce','🥉'];const el=document.getElementById('leagueStatus');if(el)el.innerHTML='<b>'+league[1]+' Liga '+league[0]+'</b><div class="hint">'+(idx>=0?'Puesto '+(idx+1)+' de '+rows.length+' jugadores · división según tu posición relativa.':'Entra en la clasificación para obtener tu liga.')+'</div>';
 }
-let liveChartSeries=[],liveChartSymbol='',liveChartTvSymbol='';
-function renderLiveChart(){ /* El gráfico TradingView se mantiene dentro del iframe. */ }
+let liveChartSeries=[],liveChartSymbol='',liveChartTvSymbol='',arenaChartRequest=0;
+async function loadArenaPriceChart(symbol){
+ const request=++arenaChartRequest,el=document.getElementById('chart');if(!el)return;
+ const q=marketQuotes[symbol],a=asset(symbol);
+ el.innerHTML='<div style="padding:22px;color:#91a0b7">Cargando histórico del precio operativo…</div>';
+ let rows=[],error=null;
+ try{const result=await db.from('market_price_history').select('price_eur,captured_at').eq('symbol',symbol).order('captured_at',{ascending:false}).limit(120);rows=result.data||[];error=result.error}catch(e){error=e}
+ if(request!==arenaChartRequest)return;
+ let points=rows.slice().reverse().map(x=>({price:Number(x.price_eur),time:new Date(x.captured_at)})).filter(x=>Number.isFinite(x.price)&&x.price>0);
+ const live=Number(q?.price_eur);
+ if(Number.isFinite(live)&&live>0){const last=points[points.length-1];if(!last||Math.abs(last.price-live)>0.00000001||Date.now()-last.time.getTime()>20000)points.push({price:live,time:new Date()});}
+ if(!points.length){el.innerHTML='<div style="padding:22px;color:#91a0b7">Aún no hay cotizaciones guardadas para '+esc(symbol)+'. Se mostrarán al recibir las próximas muestras.</div>';return}
+ const vals=points.map(p=>p.price),min=Math.min(...vals),max=Math.max(...vals),span=max-min||Math.max(Math.abs(max)*0.001,0.00000001),w=900,h=330,padL=22,padR=22,padT=28,padB=32;
+ const coords=points.map((p,i)=>[padL+(points.length<2?0:i/(points.length-1))*(w-padL-padR),padT+(1-(p.price-min)/span)*(h-padT-padB)]);
+ if(coords.length===1){coords.unshift([padL,coords[0][1]]);coords.push([w-padR,coords[1][1]])}
+ const path=coords.map((p,i)=>(i?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' ');
+ const first=points[0].time,last=points[points.length-1].time,current=Number(q?.price_eur)||points[points.length-1].price;
+ const source=q?.source||'Cotización guardada',status=q?.stale?' · ÚLTIMO PRECIO GUARDADO':(a.t==='stock'?' · SIMULADO':' · PRECIO SPOT EUR');
+ const tick=v=>Number(v).toLocaleString('es-ES',{maximumFractionDigits:v<1?6:2});
+ el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px 0"><div><div style="font-size:11px;color:#91a0b7">PRECIO DE REFERENCIA · '+esc(source)+esc(status)+'</div><strong style="font-size:24px;color:#eef5ff">'+fmt(current)+'</strong></div><div style="font-size:11px;color:#91a0b7;text-align:right">'+points.length+' muestras · '+first.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})+' – '+last.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})+'</div></div><svg viewBox="0 0 '+w+' '+h+'" width="100%" height="calc(100% - 65px)" preserveAspectRatio="none" role="img" aria-label="Histórico de precio operativo de '+esc(symbol)+'"><line x1="'+padL+'" y1="'+padT+'" x2="'+(w-padR)+'" y2="'+padT+'" stroke="#253247"/><line x1="'+padL+'" y1="'+(h/2)+'" x2="'+(w-padR)+'" y2="'+(h/2)+'" stroke="#253247"/><line x1="'+padL+'" y1="'+(h-padB)+'" x2="'+(w-padR)+'" y2="'+(h-padB)+'" stroke="#253247"/><path d="'+path+'" fill="none" stroke="#32f3a2" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+coords[coords.length-1][0]+'" cy="'+coords[coords.length-1][1]+'" r="5" fill="#32f3a2"/><text x="'+padL+'" y="17" fill="#91a0b7" font-size="12">'+tick(max)+' €</text><text x="'+padL+'" y="'+(h-8)+'" fill="#91a0b7" font-size="12">'+tick(min)+' €</text></svg><div style="padding:0 12px 8px;color:#91a0b7;font-size:10px">Gráfico propio basado en las mismas cotizaciones que utiliza el servidor al ejecutar compras y ventas. Histórico guardado cada 5 minutos; precio actual actualizado cada 30 segundos.</div>';
+}
+function renderLiveChart(){if(liveChartSymbol)loadArenaPriceChart(liveChartSymbol)}
 function chart(s){
- const a=asset(s),q=marketQuotes[s];state.selected=s;liveChartSymbol=s;liveChartSeries=[];loadTechnicalAnalysis(s);
+ const a=asset(s);state.selected=s;liveChartSymbol=s;liveChartSeries=[];loadTechnicalAnalysis(s);
  document.getElementById('selectedName').textContent=a.n+' · '+a.s;
  document.getElementById('tradeAsset').value=s;
- const tvSymbol=a.t==='crypto'?(q?.chart_symbol||a.tv||('BINANCE:'+s+'EUR')):(a.tv||'NASDAQ:'+s);liveChartTvSymbol=tvSymbol;
- const params=new URLSearchParams({symbol:tvSymbol,interval:'1',timezone:'Europe/Madrid',theme:'dark',style:'1',locale:'es',enable_publishing:'false',hide_top_toolbar:'false',hide_legend:'false',save_image:'false',withdateranges:'true',allow_symbol_change:'false',details:'false',hotlist:'false',calendar:'false'});
- document.getElementById('chart').innerHTML='<iframe title="Gráfico TradingView '+a.s+'" src="https://www.tradingview.com/widgetembed/?'+params.toString()+'" style="width:100%;height:100%;border:0" frameborder="0" allowtransparency="true" scrolling="no" allowfullscreen></iframe>';
+ loadArenaPriceChart(s);
 }
 function buildAssets(){
  const filter=document.getElementById('marketFilter').value,list=assets.filter(a=>filter==='all'||a.t===filter);
@@ -488,7 +506,7 @@ function updateSellPanel(){
  document.getElementById('sellStockBtn').disabled=!s||qty<=0;
  document.getElementById('sellQuantity').max=String(qty||'');
 }
-function updateMarketUI(){const s=document.getElementById('tradeAsset').value,a=asset(s),q=marketQuotes[s],pe=document.getElementById('marketPrice'),ue=document.getElementById('marketUpdated');if(q&&Number(q.price_eur)>0){pe.textContent=fmt(q.price_eur);ue.textContent=a.t==='stock'?'PRECIO SIMULADO · se recalcula cada 30 s':q.stale?'ÚLTIMO PRECIO GUARDADO · NO ES EN DIRECTO':(q.chart_currency==='USDT'?'Binance Spot USDT · convertido a EUR':(q.source||'Mercado Spot')+' EUR · mismo par que el gráfico')+' · '+(marketUpdatedAt?new Date(marketUpdatedAt).toLocaleTimeString('es-ES'):'actualizado')+' · en directo'}else{pe.textContent='Cotización no disponible';ue.textContent='No se permite operar sin cotización válida.'}estimate()}
+function updateMarketUI(){const s=document.getElementById('tradeAsset').value,a=asset(s),q=marketQuotes[s],pe=document.getElementById('marketPrice'),ue=document.getElementById('marketUpdated');if(q&&Number(q.price_eur)>0){pe.textContent=fmt(q.price_eur);ue.textContent=q.stale?'ÚLTIMO PRECIO GUARDADO · NO ES EN DIRECTO':(a.t==='stock'?'PRECIO SIMULADO · ':'PRECIO SPOT · ')+(q.source||'Mercado')+' · mismo precio de referencia que el gráfico · '+(marketUpdatedAt?new Date(marketUpdatedAt).toLocaleTimeString('es-ES'):'actualizado')}else{pe.textContent='Cotización no disponible';ue.textContent='No se permite operar sin cotización válida.'}estimate()}
 
 function scheduleRealtimeRefresh(){
  clearTimeout(realtimeRefreshTimer);
@@ -506,27 +524,8 @@ function scheduleLiveMarketUI(){
  if(liveUiPending)return;liveUiPending=true;
  setTimeout(()=>{marketUpdatedAt=new Date().toISOString();updateMarketUI();render();renderLiveChart();updateSellPanel();renderWatchlist();estimate();liveUiPending=false},250);
 }
-function connectMarketStream(){
- if(marketSocket){try{marketSocket.close()}catch(e){}marketSocket=null}
- const symbols=[...assets.filter(a=>a.t==='crypto').map(a=>a.s.toLowerCase()+'usdt'),'eurusdt'];
- const url='wss://stream.binance.com:9443/stream?streams='+symbols.map(s=>s+'@ticker').join('/');
- try{
-  marketSocket=new WebSocket(url);
-  marketSocket.onmessage=event=>{
-   try{
-    const tick=JSON.parse(event.data).data;if(!tick?.s||!tick?.c)return;const px=Number(tick.c);if(!Number.isFinite(px)||px<=0)return;
-    if(tick.s==='EURUSDT'){liveEurUsdt=px;for(const a of assets.filter(x=>x.t==='crypto')){const q=marketQuotes[a.s];if(q?.price_usdt)q.price_eur=q.price_usdt/liveEurUsdt}}
-    else if(tick.s.endsWith('USDT')){const symbol=tick.s.slice(0,-4),q=marketQuotes[symbol]||{};marketQuotes[symbol]={...q,symbol,price_usdt:px,price_eur:px/liveEurUsdt,volume24h:Number(tick.v)||0,source:'Binance Spot',updated_at:new Date().toISOString()}}
-    else return;scheduleLiveMarketUI();
-   }catch(e){console.warn('Ticker en directo inválido',e)}
-  };
-  marketSocket.onclose=()=>{clearTimeout(marketSocketRetry);marketSocketRetry=setTimeout(connectMarketStream,4000)};
-  marketSocket.onerror=()=>{try{marketSocket.close()}catch(e){}};
- const ha=document.getElementById('historyAsset');if(ha)ha.innerHTML='<option value="all">Todos</option>'+assets.map(a=>'<option value="'+a.s+'">'+a.s+'</option>').join('');const aa=document.getElementById('alertAsset');if(aa)aa.innerHTML=assets.map(a=>'<option value="'+a.s+'">'+a.s+'</option>').join('');
- }catch(e){console.warn('No se pudo abrir el flujo en directo',e);marketSocketRetry=setTimeout(connectMarketStream,7000)}
-}
-
-async function refreshMarket(recordHistory=false){try{const r=await fetch(MARKET_FN+'?history='+(recordHistory?'1':'0'),{cache:'no-store',headers:{apikey:SUPABASE_KEY,Accept:'application/json'}});const raw=await r.text();if(!r.ok)throw new Error('market-data HTTP '+r.status+': '+raw.slice(0,240));const d=JSON.parse(raw);if(!d||typeof d.quotes!=='object')throw new Error('Respuesta de mercado incompleta');marketQuotes={...(d.quotes||{}),...(d.stock_quotes||{})};liveEurUsdt=Number(d.eur_usdt)||liveEurUsdt;marketUpdatedAt=d.updated_at||new Date().toISOString();const selectedQuote=marketQuotes[state.selected];if(selectedQuote?.chart_symbol&&selectedQuote.chart_symbol!==liveChartTvSymbol)chart(state.selected);updateMarketUI();render();renderLiveChart();updateSellPanel();renderWatchlist();loadMarketMovers()}catch(e){console.error('Error actualizando mercado:',e);if(!marketQuotes[document.getElementById('tradeAsset').value]?.price_eur){document.getElementById('marketPrice').textContent='Cotización temporalmente no disponible';document.getElementById('marketUpdated').textContent='Error del servidor de mercado · reintentando automáticamente…'}else{updateMarketUI()}}}
+function connectMarketStream(){ /* Desactivado: el WebSocket USDT sobrescribía el precio EUR de referencia. */ }
+async function refreshMarket(recordHistory=false){try{const r=await fetch(MARKET_FN+'?history='+(recordHistory?'1':'0'),{cache:'no-store',headers:{apikey:SUPABASE_KEY,Accept:'application/json'}});const raw=await r.text();if(!r.ok)throw new Error('market-data HTTP '+r.status+': '+raw.slice(0,240));const d=JSON.parse(raw);if(!d||typeof d.quotes!=='object')throw new Error('Respuesta de mercado incompleta');marketQuotes={...(d.quotes||{}),...(d.stock_quotes||{})};liveEurUsdt=Number(d.eur_usdt)||liveEurUsdt;marketUpdatedAt=d.updated_at||new Date().toISOString();updateMarketUI();render();renderLiveChart();updateSellPanel();renderWatchlist();loadMarketMovers()}catch(e){console.error('Error actualizando mercado:',e);if(!marketQuotes[document.getElementById('tradeAsset').value]?.price_eur){document.getElementById('marketPrice').textContent='Cotización temporalmente no disponible';document.getElementById('marketUpdated').textContent='Error del servidor de mercado · reintentando automáticamente…'}else{updateMarketUI()}}}
 function updateOrderFields(){
  const pending=document.getElementById('orderType').value!=='market';
  document.getElementById('triggerPriceField').style.display=pending?'block':'none';
@@ -536,7 +535,7 @@ function estimate(){const s=document.getElementById('tradeAsset').value,q=Number
 async function trade(side){
  if(!currentUser)return showModal();
  const symbol=document.getElementById('tradeAsset').value,a=asset(symbol),quantity=Number(document.getElementById('quantity').value),orderType=document.getElementById('orderType').value;
- if(marketQuotes[symbol]?.stale)return toast('Cotización desactualizada: espera a que vuelva el precio en directo antes de operar.');
+ const liveQuote=marketQuotes[symbol];if(!liveQuote||liveQuote.stale||liveQuote.unavailable||!Number.isFinite(Number(liveQuote.price_eur))||Number(liveQuote.price_eur)<=0)return toast('No hay un precio operativo en directo para '+symbol+'. Espera a la próxima actualización.');
  if(!Number.isFinite(quantity)||quantity<=0)return toast('Introduce una cantidad válida.');
  if(orderType!=='market'){
   if(side==='buy'&&['stop_loss','take_profit'].includes(orderType))return toast('Stop Loss y Take Profit son órdenes de venta.');if(side==='sell'&&orderType==='buy_stop')return toast('Compra al alza solo sirve para órdenes de compra.');
@@ -551,10 +550,10 @@ async function trade(side){
   document.getElementById('quantity').value='';document.getElementById('triggerPrice').value='';
   await loadData();toast('Orden guardada. El servidor vigilará el precio automáticamente.');return;
  }
- const estimated=Number(marketQuotes[symbol]?.price_eur)||0;
+ const estimated=Number(liveQuote.price_eur)||0;
  if(!estimated&&side==='buy')return toast('No hay una cotización válida para comprar ahora. Actualiza el mercado e inténtalo de nuevo.');
- const confirmationPrice=estimated>0?' al precio de mercado aproximado '+fmt(estimated)+' (importe '+fmt(estimated*quantity)+')':' al precio que calcule el servidor en el momento de la ejecución';
- if(!window.confirm('Confirmar '+(side==='buy'?'COMPRA':'VENTA')+' de '+num(quantity)+' '+symbol+confirmationPrice+'. El servidor comprobará la cotización y validará la operación antes de ejecutarla.'))return;
+ const confirmationPrice=estimated>0?' como estimación de mercado '+fmt(estimated)+' (importe '+fmt(estimated*quantity)+')':' al precio que calcule el servidor en el momento de la ejecución';
+ if(!window.confirm('Confirmar '+(side==='buy'?'COMPRA':'VENTA')+' de '+num(quantity)+' '+symbol+confirmationPrice+'. El servidor consulta de nuevo el mismo proveedor y par; el precio final se confirma en el historial.'))return;
  if(window.marketTradeInProgress)return toast('Ya hay una operación en curso. Espera un momento.');
  window.marketTradeInProgress=true;
  try{
@@ -846,7 +845,7 @@ document.getElementById('copyRoom').onclick=()=>{if(!lastRoomCode)return toast('
 document.getElementById('resetBtn').textContent='Cerrar sesión';
 document.getElementById('resetBtn').onclick=()=>currentUser?db.auth.signOut():showModal();
 db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;connectRealtime(currentUser);if(session)hideModal();if(session&&_event==='SIGNED_IN'&&authCallbackPending){const provider=session.user?.app_metadata?.provider;history.replaceState({},document.title,window.location.pathname);setTimeout(()=>toast(provider==='google'?'¡Conexión con Google completada!':'¡Correo electrónico confirmado! Tu cuenta está activa.'),0)}queueMicrotask(()=>{loadData();loadRooms();loadDuels()})});
-(async()=>{const {data}=await db.auth.getSession();currentUser=data.session?.user||null;connectRealtime(currentUser);buildAssets();chart('AAPL');updateOrderFields();await refreshMarket(true);connectMarketStream();marketTimer=setInterval(()=>refreshMarket(false),30000);historyTimer=setInterval(async()=>{await refreshMarket(true);if(currentUser)loadTechnicalAnalysis(state.selected)},300000);leaderboardTimer=setInterval(()=>{refreshLeaderboard();refreshCommunityPanels()},120000);ordersTimer=setInterval(refreshOrders,15000);setInterval(()=>{if(currentUser)checkPriceAlerts()},10000);setInterval(()=>{if(currentUser)loadDuels()},30000);await loadData();await loadRooms();await loadDuels()})();
+(async()=>{const {data}=await db.auth.getSession();currentUser=data.session?.user||null;connectRealtime(currentUser);buildAssets();chart('AAPL');updateOrderFields();await refreshMarket(true);marketTimer=setInterval(()=>refreshMarket(false),30000);historyTimer=setInterval(async()=>{await refreshMarket(true);if(currentUser)loadTechnicalAnalysis(state.selected)},300000);leaderboardTimer=setInterval(()=>{refreshLeaderboard();refreshCommunityPanels()},120000);ordersTimer=setInterval(refreshOrders,15000);setInterval(()=>{if(currentUser)checkPriceAlerts()},10000);setInterval(()=>{if(currentUser)loadDuels()},30000);await loadData();await loadRooms();await loadDuels()})();
 </script>
 <script>
 /* Auth controls are delegated independently of market-data initialization. */
