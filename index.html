@@ -735,16 +735,27 @@ async function acceptDuel(){
  document.getElementById('duelCode').value='';toast('¡Duelo iniciado! Tenéis 24 horas.');await loadDuels();
 }
 function renderReplay(){
- const el=document.getElementById('replayChart');if(!el)return;
- if(!replayPoints.length){el.innerHTML='<span class="hint">No hay muestras históricas disponibles para este activo y periodo.</span>';return}
- const pts=replayPoints.slice(0,replayIndex+1),vals=replayPoints.map(x=>Number(x.price_eur)),min=Math.min(...vals),max=Math.max(...vals),span=max-min||1,w=700,h=220,pad=14;
+ const el=document.getElementById('replayChart'),play=document.getElementById('replayPlayBtn'),step=document.getElementById('replayStepBtn'),seek=document.getElementById('replaySeek'),price=document.getElementById('replayPrice'),info=document.getElementById('replayInfo');
+ if(!el)return;
+ if(!replayPoints.length){
+  el.innerHTML='<span class="hint">No hay muestras históricas disponibles para este activo y periodo.</span>';
+  if(play)play.disabled=true;if(step)step.disabled=true;
+  if(seek){seek.disabled=true;seek.max='0';seek.value='0'}
+  if(price)price.textContent='—';
+  if(info)info.textContent='Carga un activo con al menos dos muestras para activar el replay.';
+  return;
+ }
+ replayIndex=Math.max(0,Math.min(replayIndex,replayPoints.length-1));
+ const pts=replayPoints.slice(0,replayIndex+1),vals=replayPoints.map(x=>Number(x.price_eur)).filter(Number.isFinite),min=Math.min(...vals),max=Math.max(...vals),span=max-min||1,w=700,h=220,pad=14;
  const coords=pts.map((p,i)=>[pad+(replayPoints.length<2?0:i/(replayPoints.length-1))*(w-pad*2),h-pad-(Number(p.price_eur)-min)/span*(h-pad*2)]);
  const path=coords.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
  el.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="100%" preserveAspectRatio="none"><path d="'+path+'" fill="none" stroke="#e879ff" stroke-width="3" vector-effect="non-scaling-stroke"/><text x="12" y="16" fill="#b7a8d1" font-size="10">'+fmt(max)+'</text><text x="12" y="'+(h-5)+'" fill="#b7a8d1" font-size="10">'+fmt(min)+'</text></svg>';
- const p=replayPoints[replayIndex];document.getElementById('replayPrice').textContent=fmt(p.price_eur)+' · '+new Date(p.captured_at).toLocaleString('es-ES');
- document.getElementById('replayInfo').textContent='Muestra '+(replayIndex+1)+' de '+replayPoints.length+' · '+new Date(replayPoints[0].captured_at).toLocaleString('es-ES')+' — '+new Date(replayPoints[replayPoints.length-1].captured_at).toLocaleString('es-ES');
- document.getElementById('replaySeek').max=String(replayPoints.length-1);document.getElementById('replaySeek').value=String(replayIndex);
- document.getElementById('replayPlayBtn').disabled=replayPoints.length<2;document.getElementById('replayStepBtn').disabled=replayIndex>=replayPoints.length-1;
+ const p=replayPoints[replayIndex];
+ if(price)price.textContent=fmt(p.price_eur)+' · '+new Date(p.captured_at).toLocaleString('es-ES');
+ if(info)info.textContent='Muestra '+(replayIndex+1)+' de '+replayPoints.length+' · '+new Date(replayPoints[0].captured_at).toLocaleString('es-ES')+' — '+new Date(replayPoints[replayPoints.length-1].captured_at).toLocaleString('es-ES');
+ if(seek){seek.max=String(replayPoints.length-1);seek.value=String(replayIndex);seek.disabled=replayPoints.length<2}
+ if(play)play.disabled=replayPoints.length<2;
+ if(step)step.disabled=replayPoints.length<2||replayIndex>=replayPoints.length-1;
 }
 async function loadReplay(){
  stopReplay();const symbol=document.getElementById('replayAsset').value,range=document.getElementById('replayRange').value;
