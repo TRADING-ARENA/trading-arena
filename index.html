@@ -464,7 +464,7 @@ function renderLeaderboard(rows){
  body.innerHTML=rows.length?rows.slice(0,10).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.username)}${r.username===state.user?' (tú)':''}</td><td class="${Number(r.return_pct)>=0?"positive":"negative"}">${Number(r.return_pct||0).toFixed(2)} %</td></tr>`).join(''):'<tr><td class="empty" colspan="3">Todavía no hay jugadores.</td></tr>';
  const idx=rows.findIndex(r=>r.username===state.user),pct=rows.length?(idx+1)/rows.length:1,league=pct<=.10?['Diamante','💎']:pct<=.30?['Platino','🏆']:pct<=.60?['Oro','🥇']:pct<=.85?['Plata','🥈']:['Bronce','🥉'];const el=document.getElementById('leagueStatus');if(el)el.innerHTML='<b>'+league[1]+' Liga '+league[0]+'</b><div class="hint">'+(idx>=0?'Puesto '+(idx+1)+' de '+rows.length+' jugadores · división según tu posición relativa.':'Entra en la clasificación para obtener tu liga.')+'</div>';
 }
-let liveChartSymbol='',liveChartTvSymbol='',arenaChartTf='5';
+let liveChartSymbol='',liveChartTvSymbol='',arenaChartTf='24h';
 async function loadArenaPriceChart(symbol){
  const el=document.getElementById('chart');if(!el)return;
  const requestId=(window.__arenaChartRequest||0)+1;window.__arenaChartRequest=requestId;
