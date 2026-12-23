@@ -488,7 +488,7 @@ function updateSellPanel(){
  document.getElementById('sellStockBtn').disabled=!s||qty<=0;
  document.getElementById('sellQuantity').max=String(qty||'');
 }
-function updateMarketUI(){const s=document.getElementById('tradeAsset').value,a=asset(s),q=marketQuotes[s],pe=document.getElementById('marketPrice'),ue=document.getElementById('marketUpdated');if(q&&Number(q.price_eur)>0){pe.textContent=fmt(q.price_eur);ue.textContent=a.t==='stock'?'PRECIO SIMULADO · se recalcula cada 30 s':'Binance Spot · '+(marketUpdatedAt?new Date(marketUpdatedAt).toLocaleTimeString('es-ES'):'actualizado')+' · en directo'}else{pe.textContent='Cotización no disponible';ue.textContent='No se permite operar sin cotización válida.'}estimate()}
+function updateMarketUI(){const s=document.getElementById('tradeAsset').value,a=asset(s),q=marketQuotes[s],pe=document.getElementById('marketPrice'),ue=document.getElementById('marketUpdated');if(q&&Number(q.price_eur)>0){pe.textContent=fmt(q.price_eur);ue.textContent=a.t==='stock'?'PRECIO SIMULADO · se recalcula cada 30 s':q.stale?'ÚLTIMO PRECIO GUARDADO · NO ES EN DIRECTO':'Binance Spot · '+(marketUpdatedAt?new Date(marketUpdatedAt).toLocaleTimeString('es-ES'):'actualizado')+' · en directo'}else{pe.textContent='Cotización no disponible';ue.textContent='No se permite operar sin cotización válida.'}estimate()}
 
 function scheduleRealtimeRefresh(){
  clearTimeout(realtimeRefreshTimer);
@@ -536,6 +536,7 @@ function estimate(){const s=document.getElementById('tradeAsset').value,q=Number
 async function trade(side){
  if(!currentUser)return showModal();
  const symbol=document.getElementById('tradeAsset').value,a=asset(symbol),quantity=Number(document.getElementById('quantity').value),orderType=document.getElementById('orderType').value;
+ if(marketQuotes[symbol]?.stale)return toast('Cotización desactualizada: espera a que vuelva el precio en directo antes de operar.');
  if(!Number.isFinite(quantity)||quantity<=0)return toast('Introduce una cantidad válida.');
  if(orderType!=='market'){
   if(side==='buy'&&['stop_loss','take_profit'].includes(orderType))return toast('Stop Loss y Take Profit son órdenes de venta.');if(side==='sell'&&orderType==='buy_stop')return toast('Compra al alza solo sirve para órdenes de compra.');
