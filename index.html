@@ -464,7 +464,7 @@ function renderLeaderboard(rows){
  body.innerHTML=rows.length?rows.slice(0,10).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.username)}${r.username===state.user?' (tú)':''}</td><td class="${Number(r.return_pct)>=0?"positive":"negative"}">${Number(r.return_pct||0).toFixed(2)} %</td></tr>`).join(''):'<tr><td class="empty" colspan="3">Todavía no hay jugadores.</td></tr>';
  const idx=rows.findIndex(r=>r.username===state.user),pct=rows.length?(idx+1)/rows.length:1,league=pct<=.10?['Diamante','💎']:pct<=.30?['Platino','🏆']:pct<=.60?['Oro','🥇']:pct<=.85?['Plata','🥈']:['Bronce','🥉'];const el=document.getElementById('leagueStatus');if(el)el.innerHTML='<b>'+league[1]+' Liga '+league[0]+'</b><div class="hint">'+(idx>=0?'Puesto '+(idx+1)+' de '+rows.length+' jugadores · división según tu posición relativa.':'Entra en la clasificación para obtener tu liga.')+'</div>';
 }
-let liveChartSymbol='',arenaChartTf='5';
+let liveChartSymbol='',liveChartTvSymbol='',arenaChartTf='5';
 function tradingViewSymbol(symbol){
  const a=asset(symbol),q=marketQuotes[symbol];
  if(a.t==='stock')return a.tv||('NASDAQ:'+symbol);
@@ -475,13 +475,14 @@ function tradingViewSymbol(symbol){
 function loadTradingViewChart(symbol){
  const el=document.getElementById('chart');if(!el)return;
  const a=asset(symbol),tvSymbol=tradingViewSymbol(symbol),interval=arenaChartTf||'5';
+ liveChartTvSymbol=tvSymbol;
  const params=new URLSearchParams({symbol:tvSymbol,interval,theme:'dark',style:'1',locale:'es',toolbarbg:'#090513',enable_publishing:'false',hide_top_toolbar:'false',hide_legend:'false',save_image:'false',hide_side_toolbar:'false',allow_symbol_change:'false',withdateranges:'true',details:'true',hotlist:'false',calendar:'false',studies:'[]',timezone:'Europe/Madrid'});
  const url='https://www.tradingview.com/widgetembed/?'+params.toString();
  el.innerHTML='<iframe title="Gráfico TradingView de '+esc(a.n)+'" src="'+url+'" style="width:100%;height:100%;border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>';
  const note=document.getElementById('chartSourceNote');
- if(note)note.textContent=a.t==='stock'?'TradingView muestra la cotización real del mercado. Las operaciones de TRADING ARENA usan el precio simulado indicado en el panel de compra.':'TradingView muestra el par EUR del mercado; el precio de operación del juego procede de su cotización Spot EUR y puede variar ligeramente por el momento de actualización.';
+ if(note)note.textContent=a.t==='stock'?'TradingView muestra la cotización real del mercado. Las operaciones de TRADING ARENA usan el precio simulado indicado en el panel de compra.':(marketQuotes[symbol]?.chart_currency==='USDT'?'TradingView muestra el par de respaldo en USDT; el precio de TRADING ARENA se convierte a euros para operar.':'TradingView muestra el par en euros del mercado. La cotización de TRADING ARENA usa el mismo par de referencia, aunque puede variar ligeramente por el momento de actualización.');
 }
-function renderLiveChart(){}
+function renderLiveChart(){if(!liveChartSymbol)return;const next=tradingViewSymbol(liveChartSymbol);if(next!==liveChartTvSymbol)loadTradingViewChart(liveChartSymbol)}
 function chart(s){
  const a=asset(s);state.selected=s;liveChartSymbol=s;loadTechnicalAnalysis(s);
  document.getElementById('selectedName').textContent=a.n+' · '+a.s;
