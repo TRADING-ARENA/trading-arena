@@ -646,7 +646,7 @@ async function authAction(mode){
  }else result=await db.auth.signInWithPassword({email,password});
  if(result.error)return toast(result.error.message);
  if(mode==='signup'&&!result.data.session){toast('Cuenta creada. Revisa tu correo para confirmar el registro.');return}
- currentUser=result.data.user||result.data.session?.user||null;hideModal();if(currentUser){await loadData();await loadRooms()}toast(mode==='signup'?'Cuenta creada':'Sesión iniciada');
+ currentUser=result.data.user||result.data.session?.user||null;hideModal();toast(mode==='signup'?'Cuenta creada':'Sesión iniciada');
  }catch(e){console.error('authAction failed',e);toast('Error de conexión: '+(e.message||'inténtalo de nuevo.'));}
 }
 async function googleSignIn(){
@@ -934,7 +934,7 @@ document.getElementById('joinRoomBtn').onclick=joinRoom;
 document.getElementById('copyRoom').onclick=()=>{if(!lastRoomCode)return toast('Crea o selecciona una sala primero.');navigator.clipboard?.writeText(lastRoomCode).then(()=>toast('Código copiado')).catch(()=>toast('Código: '+lastRoomCode))};
 document.getElementById('resetBtn').textContent=currentUser?'Cerrar sesión':'Iniciar sesión';
 document.getElementById('resetBtn').onclick=()=>currentUser?db.auth.signOut():showModal();
-db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;document.getElementById('resetBtn').textContent=currentUser?'Cerrar sesión':'Iniciar sesión';connectRealtime(currentUser);if(session)hideModal();if(session&&_event==='SIGNED_IN'&&authCallbackPending){const provider=session.user?.app_metadata?.provider;history.replaceState({},document.title,window.location.pathname);setTimeout(()=>toast(provider==='google'?'¡Conexión con Google completada!':'¡Correo electrónico confirmado! Tu cuenta está activa.'),0)}queueMicrotask(()=>{loadData();loadRooms();loadDuels();loadArenaCompetitions();loadRiskSnapshots();renderRiskCenter()})});
+db.auth.onAuthStateChange((_event,session)=>{if(!['SIGNED_IN','SIGNED_OUT','USER_UPDATED','PASSWORD_RECOVERY'].includes(_event))return;currentUser=session?.user||null;document.getElementById('resetBtn').textContent=currentUser?'Cerrar sesión':'Iniciar sesión';connectRealtime(currentUser);if(session)hideModal();if(session&&_event==='SIGNED_IN'&&authCallbackPending){const provider=session.user?.app_metadata?.provider;history.replaceState({},document.title,window.location.pathname);setTimeout(()=>toast(provider==='google'?'¡Conexión con Google completada!':'¡Correo electrónico confirmado! Tu cuenta está activa.'),0)}queueMicrotask(()=>{loadData();loadRooms();loadDuels();loadArenaCompetitions();loadRiskSnapshots();renderRiskCenter()})});
 (async()=>{const {data}=await db.auth.getSession();currentUser=data.session?.user||null;document.getElementById('resetBtn').textContent=currentUser?'Cerrar sesión':'Iniciar sesión';connectRealtime(currentUser);buildAssets();chart('AAPL');updateOrderFields();await refreshMarket(true);marketTimer=setInterval(()=>refreshMarket(false),30000);historyTimer=setInterval(async()=>{await refreshMarket(true);if(currentUser)loadTechnicalAnalysis(state.selected)},300000);leaderboardTimer=setInterval(()=>{refreshLeaderboard();refreshCommunityPanels()},120000);ordersTimer=setInterval(refreshOrders,15000);setInterval(()=>{if(currentUser)checkPriceAlerts()},10000);setInterval(()=>{if(currentUser)loadDuels()},30000);await loadData();await loadRooms();await loadDuels();await loadArenaCompetitions();await loadRiskSnapshots();renderRiskCenter()})();
 </script>
 <script>
