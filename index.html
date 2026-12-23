@@ -154,7 +154,7 @@ button.primary:hover{box-shadow:0 0 24px #e879f9aa;transform:translateY(-1px)}
   </aside>
  </div>
  <div class="bottomgrid section">
-  <section class="panel" id="posiciones"><div class="sectionhead"><h2>Mis posiciones</h2><span class="muted" style="font-size:11px" id="positionCount">0 activos</span></div><table class="table"><thead><tr><th>ACTIVO</th><th>CANTIDAD</th><th>PRECIO MEDIO</th><th>VALOR ACTUAL</th><th>GANANCIA / PÉRDIDA</th></tr></thead><tbody id="positions"><tr><td class="empty" colspan="4">Todavía no tienes inversiones.</td></tr></tbody></table></section>
+  <section class="panel" id="posiciones"><div class="sectionhead"><h2>Mis posiciones</h2><span class="muted" style="font-size:11px" id="positionCount">0 activos</span></div><div id="positionPnlSummary" class="notice" style="margin:0 0 10px">La ganancia/pérdida se calcula sobre los activos que todavía tienes en cartera.</div><table class="table"><thead><tr><th>ACTIVO</th><th>CANTIDAD</th><th>PRECIO MEDIO</th><th>VALOR ACTUAL</th><th>GANANCIA / PÉRDIDA</th></tr></thead><tbody id="positions"><tr><td class="empty" colspan="4">Todavía no tienes inversiones.</td></tr></tbody></table></section>
   <section class="panel" id="operaciones"><div class="sectionhead"><h2>Últimas operaciones</h2><span class="muted" style="font-size:11px">Historial sincronizado</span></div><table class="table"><thead><tr><th>OPERACIÓN</th><th>ACTIVO</th><th>IMPORTE</th></tr></thead><tbody id="history"><tr><td class="empty" colspan="3">No hay operaciones todavía.</td></tr></tbody></table></section>
  </div>
  <div class="section">
@@ -336,7 +336,15 @@ function render(){
  document.getElementById('loginBtn').textContent=state.user||'Iniciar sesión';
  const rows=Object.entries(state.positions).filter(([s,p])=>Number(p.qty)>1e-10);
  document.getElementById('positionCount').textContent=rows.length+' activos';
- document.getElementById('positions').innerHTML=rows.length?rows.map(([s,p])=>{const current=Number(marketQuotes[s]?.price_eur)||Number(p.avg),value=Number(p.qty)*current,pnl=(current-Number(p.avg))*Number(p.qty),pct=Number(p.avg)>0?(current/Number(p.avg)-1)*100:0,cls=pnl>0?'positive':pnl<0?'negative':'muted';return `<tr><td class="asset">${esc(asset(s).n)}<small>${esc(s)}</small></td><td>${num(p.qty)}</td><td>${fmt(p.avg)}</td><td>${fmt(value)}</td><td class="${cls}"><b>${pnl>0?'+':''}${fmt(pnl)}</b><small class="${cls}">${pct>0?'+':''}${pct.toFixed(2).replace('.',',')} %</small></td></tr>`}).join(''):'<tr><td class="empty" colspan="5">Todavía no tienes inversiones.</td></tr>';
+ // La P/L abierta solo cuenta la cantidad que sigue en cartera; al vender, se reduce automáticamente.
+ let openCost=0,openValue=0,pricedCount=0;
+ const positionRows=rows.map(([s,p])=>{const qty=Number(p.qty)||0,avg=Number(p.avg)||0,quote=marketQuotes[s],livePrice=Number(quote?.price_eur),hasLivePrice=Number.isFinite(livePrice)&&livePrice>0&&!quote?.stale&&!quote?.unavailable,current=hasLivePrice?livePrice:avg,value=qty*current,cost=qty*avg,pnl=hasLivePrice?value-cost:null,pct=hasLivePrice&&cost>0?(pnl/cost)*100:null,cls=pnl===null?'muted':pnl>0?'positive':pnl<0?'negative':'muted';
+ if(hasLivePrice&&avg>0){openCost+=cost;openValue+=value;pricedCount++}
+ return `<tr><td class="asset">${esc(asset(s).n)}<small>${esc(s)}</small></td><td>${num(qty)}</td><td>${fmt(avg)}</td><td>${fmt(value)}</td><td class="${cls}"><b>${pnl===null?'—':(pnl>0?'+':'')+fmt(pnl)}</b><small class="${cls}">${pct===null?'Cotización pendiente':(pct>0?'+':'')+pct.toFixed(2).replace('.',',')+' %'}</small></td></tr>`;
+ });
+ const summary=document.getElementById('positionPnlSummary'),openPnl=openValue-openCost,openPct=openCost>0?openPnl/openCost*100:0,openCls=openPnl>0?'positive':openPnl<0?'negative':'muted';
+ if(summary)summary.innerHTML=rows.length?(pricedCount===rows.length?`**`:'' )+'<b>Ganancia/pérdida de posiciones abiertas:</b> <strong class="'+openCls+'">'+(openPnl>0?'+':'')+fmt(openPnl)+'</strong> <span class="'+openCls+'">('+(openPct>0?'+':'')+openPct.toFixed(2).replace('.',',')+' %)</span><div class="hint">Calculado solo sobre el valor actual de las acciones y criptomonedas que aún conservas. No incluye efectivo ni operaciones ya cerradas.'+(pricedCount<rows.length?' · Cotización disponible para '+pricedCount+' de '+rows.length+' activos.':'')+'</div>':'La ganancia/pérdida aparecerá cuando tengas posiciones abiertas y cotizaciones disponibles.';
+ document.getElementById('positions').innerHTML=rows.length?positionRows.join(''):'<tr><td class="empty" colspan="5">Todavía no tienes inversiones.</td></tr>';
  document.getElementById('history').innerHTML=state.history.length?state.history.slice(0,7).map(h=>`<tr><td class="${h.side==='buy'?'positive':'negative'}">${h.side==='buy'?'COMPRA':'VENTA'}</td><td>${esc(h.symbol)}</td><td>${fmt(h.total)}</td></tr>`).join(''):'<tr><td class="empty" colspan="3">No hay operaciones todavía.</td></tr>';
  updateSellPanel();renderAllocation();
 }
