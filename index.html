@@ -175,8 +175,8 @@ button.primary:hover{box-shadow:0 0 24px #e879f9aa;transform:translateY(-1px)}
   <section class="panel" id="salas"><div class="sectionhead"><h2>👥 Jugar con amigos</h2></div><p class="muted" style="font-size:12px;line-height:1.6">Compite con otros jugadores. Tus salas solo son visibles para sus participantes.</p><div class="field"><label>CÓDIGO DE SALA</label><input id="roomName" placeholder="Nombre de la sala" maxlength="40"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button id="createRoomBtn">Crear sala</button><button id="copyRoom">Copiar último código</button></div><div class="field"><label>UNIRSE CON CÓDIGO</label><input id="joinCode" maxlength="8" placeholder="8 caracteres"></div><button id="joinRoomBtn" style="width:100%">Unirse a sala</button><div id="roomStatus" class="hint" style="margin-top:10px">Inicia sesión para ver tus salas.</div></section>
 
   <section class="panel" id="duelos">
-   <div class="sectionhead"><h2>⚔️ Duelo 1 contra 1</h2><span class="pill">24 HORAS</span></div>
-   <p class="hint">Reta a otro trader. Cuando acepte, comienza una competición de 24 horas y gana quien consiga mayor rentabilidad porcentual.</p>
+   <div class="sectionhead"><h2>⚔️ Duelo clásico · cartera principal</h2><span class="pill">24 HORAS</span></div>
+   <p class="hint">Reta a otro trader durante 24 horas. Este modo compara la rentabilidad de vuestras carteras habituales. Para competir con una cartera independiente de 1.000 €, crea un Duelo en la sección Competiciones.</p>
    <div class="field"><label>USUARIO AL QUE QUIERES RETAR</label><input id="duelOpponent" maxlength="24" placeholder="Nombre de usuario"></div>
    <button id="createDuelBtn" class="primary" style="width:100%">Crear reto</button>
    <div class="field"><label>ACEPTAR UN RETO · CÓDIGO</label><input id="duelCode" maxlength="8" placeholder="Código de 8 caracteres"></div>
@@ -343,7 +343,7 @@ async function loadData(){
  state.history=(tr.data||[]).map(t=>({symbol:t.symbol,side:t.side,total:Number(t.total),quantity:Number(t.quantity),price:Number(t.price),created_at:t.created_at}));state.tradeCount=Number(tradeCount?.count)||state.history.length;
  state.favorites=(fav.data||[]).map(x=>x.symbol);state.orderHistory=orders.data||[];state.pendingOrders=state.orderHistory.filter(o=>o.status==='pending');
  render();updatePremiumUI();await loadProfileRewards();renderProfileAvatar();renderLeaderboard(lb.data||[]);renderPersonalStats();renderWatchlist();renderFullHistory();renderPendingOrders(state.pendingOrders);renderOrderHistory(state.orderHistory);await loadPriceAlerts();await loadChat();await loadPremiumTools();
- const awardRow=award.data?.[0];if(awardRow)document.getElementById('lastAward').textContent='Ganador de la semana anterior: '+awardRow.winner_username+' · +'+fmt(awardRow.prize)+' virtuales.';
+ const awardRow=award.data?.[0];if(awardRow){const awardPct=Number(awardRow.winning_return)||0;document.getElementById('lastAward').textContent='Ganador de la semana anterior: '+awardRow.winner_username+' · '+(awardPct>0?'+':'')+awardPct.toFixed(2)+' % de rentabilidad · trofeo e insignia virtual.';}
  const equity=Number(state.cash)+totalMarketValue();
  await db.rpc('record_portfolio_snapshot',{p_equity:Math.max(0,equity)});
  const [sn,wr,pt,fo]=await Promise.all([
