@@ -563,9 +563,9 @@ async function trade(side){
   const {data:verified,error:verifyError}=await db.auth.getUser(session.access_token);
   if(verifyError||!verified.user)throw new Error('Tu sesión no es válida. Inicia sesión de nuevo.');
   currentUser=verified.user;
-  const response=await fetch(MARKET_FN,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_KEY},body:JSON.stringify({symbol,side,quantity})});
+  const response=await fetch(MARKET_FN,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_KEY},body:JSON.stringify({symbol,side,quantity,expected_price:estimated})});
   let result;try{result=await response.json()}catch(_){throw new Error('El servidor no devolvió una confirmación legible. Comprueba tus operaciones antes de repetirla.')}
-  if(!response.ok||!result?.success)throw new Error(result?.error||'El servidor rechazó la operación.');
+  if(response.status===409&&result?.quote?.price_eur){marketQuotes[symbol]={...marketQuotes[symbol],...result.quote};marketUpdatedAt=result.quote.updated_at||new Date().toISOString();updateMarketUI();renderLiveChart();updateSellPanel();estimate();throw new Error(result.error||'El precio ha cambiado. Revisa el nuevo importe y vuelve a confirmar.')}if(!response.ok||!result?.success)throw new Error(result?.error||'El servidor rechazó la operación.');
   const quote=result.quote||{},price=Number(quote.price_eur);
   document.getElementById('quantity').value='';
   const successText=(side==='buy'?'Compra':'Venta')+' virtual realizada'+(Number.isFinite(price)&&price>0?' a '+fmt(price):'')+(quote.simulated?' · precio simulado':'');
